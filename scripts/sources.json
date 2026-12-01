@@ -1,0 +1,117 @@
+{
+  "timeoutMs": 30000,
+  "userAgent": "Yue-AdBlock-Sync/1.0 (+https://github.com/fazza-abiyyu/Yue-AdBlock)",
+  "outputs": [
+    {
+      "file": "easylist.txt",
+      "metadataKey": "easylist",
+      "kind": "abp-hosts",
+      "description": "EasyList + EasyPrivacy network rules, compiled to host patterns",
+      "upstreams": [
+        "https://easylist-downloads.adblockplus.org/easylist.txt",
+        "https://easylist-downloads.adblockplus.org/easyprivacy.txt"
+      ],
+      "customList": null
+    },
+    {
+      "file": "abpindo.txt",
+      "metadataKey": "abpindo",
+      "kind": "abp-hosts",
+      "description": "ABPindo Indonesian/Malaysian ad filters, compiled to host patterns",
+      "upstreams": [
+        "https://easylist-downloads.adblockplus.org/abpindo.txt"
+      ],
+      "customList": null
+    },
+    {
+      "file": "ad_domains.txt",
+      "metadataKey": "adDomains",
+      "kind": "plain-domains",
+      "description": "Merged plain-domain blocklist: Peter Lowe ad servers + curated extras",
+      "upstreams": [
+        "https://pgl.yoyo.org/adservers/serverlist.php?hostformat=plain&showintro=0"
+      ],
+      "customList": "lists/ad-domains-extra.json"
+    },
+    {
+      "file": "cosmetic_selectors.txt",
+      "metadataKey": "cosmeticSelectors",
+      "kind": "lines",
+      "description": "Generic cosmetic selectors (no domain scoping), one per line",
+      "upstreams": [],
+      "customList": "lists/cosmetic-selectors.json"
+    },
+    {
+      "file": "cookie_banner_selectors.txt",
+      "metadataKey": null,
+      "kind": "lines",
+      "description": "Cookie/consent banner CSS selectors, one per line",
+      "upstreams": [],
+      "customList": "lists/cookie-banner-selectors.json"
+    },
+    {
+      "file": "gambling_moderate.txt",
+      "metadataKey": "gamblingModerate",
+      "kind": "lines",
+      "description": "Judol keywords — moderate profile",
+      "upstreams": [],
+      "customList": "lists/gambling-moderate.json"
+    },
+    {
+      "file": "gambling_strict.txt",
+      "metadataKey": "gamblingStrict",
+      "kind": "lines",
+      "description": "Judol keywords — strict profile",
+      "upstreams": [],
+      "customList": "lists/gambling-strict.json"
+    },
+    {
+      "file": "dangerous_elements.txt",
+      "metadataKey": "dangerousElements",
+      "kind": "lines",
+      "description": "Elements flagged as dangerous/low-quality",
+      "upstreams": [],
+      "customList": "lists/dangerous-elements.json"
+    },
+    {
+      "file": "video_ads.txt",
+      "metadataKey": "videoAds",
+      "kind": "lines",
+      "description": "Video ad container selectors",
+      "upstreams": [],
+      "customList": "lists/video-ads.json"
+    },
+    {
+      "file": "popup_ads.txt",
+      "metadataKey": "popupAds",
+      "kind": "lines",
+      "description": "Popup ad selectors",
+      "upstreams": [],
+      "customList": "lists/popup-ads.json"
+    },
+    {
+      "file": "anti_adblock_selectors.txt",
+      "metadataKey": "antiAdblockSelectors",
+      "kind": "lines",
+      "description": "Anti-adblock notice selectors",
+      "upstreams": [],
+      "customList": "lists/anti-adblock-selectors.json"
+    },
+    {
+      "file": "whitelist.txt",
+      "metadataKey": null,
+      "kind": "plain-domains",
+      "description": "Domains never blocked (policy-level whitelist)",
+      "upstreams": [],
+      "customList": "lists/whitelist.json"
+    },
+    {
+      "file": "exceptions.txt",
+      "metadataKey": null,
+      "kind": "plain-domains",
+      "description": "Domain exceptions for host blocking",
+      "upstreams": [],
+      "customList": "lists/exceptions.json"
+    }
+  ]
+}

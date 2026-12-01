@@ -1,6 +1,7 @@
 import { readFileSync, existsSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { config } from '../../infrastructure/config/index.js';
+import { ruleStore } from '../adblock/rule-store.js';
 import type { MetadataResponse } from './metadata.interface.js';
 
 export class MetadataService {
@@ -28,6 +29,14 @@ export class MetadataService {
         }
       } catch {
         /* ignore */
+      }
+
+      const cachedHashes = ruleStore.getRuleHashes();
+      if (cachedHashes && typeof parsed.rules === 'object' && parsed.rules !== null) {
+        const rulesObj = parsed.rules as Record<string, { version?: number; hash?: string }>;
+        for (const [key, rh] of cachedHashes) {
+          rulesObj[key] = { version: rh.version, hash: rh.hash };
+        }
       }
 
       return {

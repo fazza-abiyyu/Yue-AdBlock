@@ -19,7 +19,7 @@ interface Scenario {
   tests?: string[];
 }
 
-export interface CustomScenario extends Scenario {}
+export type CustomScenario = Scenario;
 
 const customScenarios: Record<string, CustomScenario[]> = {
   ...healthScenarios,
@@ -51,14 +51,21 @@ function generateExample(schema: z.ZodTypeAny, fieldName?: string): unknown {
   }
   if (schema instanceof z.ZodNumber) return 1;
   if (schema instanceof z.ZodBoolean) return true;
-  if (schema instanceof z.ZodArray) return [generateExample(schema.element as unknown as z.ZodTypeAny)];
+  if (schema instanceof z.ZodArray) return [generateExample(schema.element)];
   if (schema instanceof z.ZodEnum) return schema.options[0];
-  if (schema instanceof z.ZodOptional || schema instanceof z.ZodNullable || schema instanceof z.ZodDefault) {
-    const inner = 'unwrap' in schema ? schema.unwrap() : (schema as { _def?: { innerType?: unknown } })._def?.innerType;
-    return generateExample(inner as unknown as z.ZodTypeAny, fieldName);
+  if (
+    schema instanceof z.ZodOptional ||
+    schema instanceof z.ZodNullable ||
+    schema instanceof z.ZodDefault
+  ) {
+    const inner =
+      'unwrap' in schema
+        ? schema.unwrap()
+        : (schema as { _def?: { innerType?: unknown } })._def?.innerType;
+    return generateExample(inner, fieldName);
   }
   if (schema instanceof z.ZodLiteral) return schema.value;
-  if (schema instanceof z.ZodUnion) return generateExample(schema.options[0] as unknown as z.ZodTypeAny, fieldName);
+  if (schema instanceof z.ZodUnion) return generateExample(schema.options[0], fieldName);
   return null;
 }
 
@@ -69,7 +76,8 @@ function generateScenarios(route: RouteConfig): Scenario[] {
   const scenarios: Scenario[] = [];
   const successStatus = findSuccessStatus(route);
   const success: Scenario = { name: 'Success', expect: { status: successStatus } };
-  if (route.schema?.body) success.body = generateExample(route.schema.body) as Record<string, unknown>;
+  if (route.schema?.body)
+    success.body = generateExample(route.schema.body) as Record<string, unknown>;
   if (route.schema?.query) {
     const example = generateExample(route.schema.query) as Record<string, string>;
     if (example) success.query = example;
@@ -91,12 +99,18 @@ function generateScenarios(route: RouteConfig): Scenario[] {
   return scenarios;
 }
 
-function buildTestScript(status: number, body?: Record<string, unknown>, customTests?: string[]): string {
+function buildTestScript(
+  status: number,
+  body?: Record<string, unknown>,
+  customTests?: string[],
+): string {
   const assertions: string[] = [`pm.response.to.have.status(${status})`];
   if (body) {
     for (const [key, value] of Object.entries(body)) {
       const parts = key.split('.');
-      const accessor = parts.map((p) => (/^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(p) ? `.${p}` : `[${JSON.stringify(p)}]`)).join('');
+      const accessor = parts
+        .map((p) => (/^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(p) ? `.${p}` : `[${JSON.stringify(p)}]`))
+        .join('');
       assertions.push(`pm.expect(pm.response.json()${accessor}).eql(${JSON.stringify(value)})`);
     }
   }
@@ -120,7 +134,10 @@ function buildItem(route: RouteConfig, scenario: Scenario): Record<string, unkno
       resolvedPath = resolvedPath.replace(`:${key}`, value);
     }
   }
-  resolvedPath = resolvedPath.replace(/:([a-zA-Z_][a-zA-Z0-9_]*)/g, (_match, name) => `example-${name}`);
+  resolvedPath = resolvedPath.replace(
+    /:([a-zA-Z_][a-zA-Z0-9_]*)/g,
+    (_match, name) => `example-${name}`,
+  );
   const path = resolvedPath + buildQueryString(scenario.query);
   const testScript = buildTestScript(scenario.expect.status, scenario.expect.body, scenario.tests);
 
@@ -158,7 +175,11 @@ function generate(): void {
   }
 
   const collection = {
-    info: { name: appName, description: 'Auto-generated from endpoint configs', schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json' },
+    info: {
+      name: appName,
+      description: 'Auto-generated from endpoint configs',
+      schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
+    },
     item: items,
     variable: [{ key: 'baseUrl', value: baseUrl, type: 'string' }],
   };

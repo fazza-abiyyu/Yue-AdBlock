@@ -88,7 +88,9 @@ describe('AdBlock Endpoints (Integration)', () => {
   });
 
   test('GET /adblock/rules/anti_adblock_selectors.txt returns rule file', async () => {
-    const res = await app.handle(new Request('http://localhost/adblock/rules/anti_adblock_selectors.txt'));
+    const res = await app.handle(
+      new Request('http://localhost/adblock/rules/anti_adblock_selectors.txt'),
+    );
     expect(res.status).toBe(200);
     const text = await res.text();
     expect(text.length).toBeGreaterThan(0);

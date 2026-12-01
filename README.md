@@ -37,6 +37,29 @@ src/
 | GET | `/adblock/profiles` | List all available policy profiles |
 | GET | `/adblock/rules/{ruleName}` | Download rule file (e.g., easylist.txt, ad_domains.txt) |
 
+## Filter Rule Pipeline
+
+Rule files in `public/adblock/rules/` are **generated** — do not edit them directly.
+
+- `scripts/sources.json` — declares each output file: upstream URLs + compile kind
+- `lists/*.json` — curated lists (plain JSON arrays, one entry per line). Edit these to add/remove custom rules.
+- `scripts/sync-rules.ts` — fetches upstreams, compiles ABP syntax to host patterns, merges curated lists, dedupes, regenerates `metadata.json` (hash + version)
+
+```bash
+bun run sync:rules          # run pipeline locally
+bun run sync:rules --dry-run   # preview without writing
+```
+
+A GitHub Actions cron (`.github/workflows/sync-rules.yml`) runs this daily and auto-commits changes → Vercel redeploys → Yue Browser picks up new hashes on next sync.
+
+### Output kinds
+
+| Kind | Input | Output |
+|------|-------|--------|
+| `abp-hosts` | ABP filter lists (EasyList, ABPindo, …) | `||domain^` host patterns only — cosmetic/scriptlet/exception rules stripped (the app only uses host blocking) |
+| `plain-domains` | Bare domain lists | Sorted, deduped domains |
+| `lines` | `lists/*.json` | Verbatim lines (selectors, keywords) |
+
 ## Deployment (Vercel)
 
 ```bash

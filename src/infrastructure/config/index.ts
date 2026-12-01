@@ -17,6 +17,7 @@ const envSchema = z.object({
   PORT: z.coerce.number().default(3000),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   CORS_ORIGINS: z.string().default('*'),
+  SYNC_SECRET: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -30,5 +31,6 @@ export const config = {
   corsOrigins: parsed.CORS_ORIGINS.split(',')
     .map((o) => o.trim())
     .filter(Boolean),
+  syncSecret: parsed.SYNC_SECRET,
   publicDir,
 };

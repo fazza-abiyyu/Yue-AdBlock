@@ -11,12 +11,13 @@
     "test": "bun test",
     "test:cov": "bun test --coverage",
     "test:e2e": "bun test ./test/*.e2e-spec.ts",
-    "lint": "eslint \"{src,test}/**/*.ts\" --fix",
+    "lint": "eslint \"{src,test,scripts}/**/*.ts\" --fix",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "test:postman": "cd postman && NODE_OPTIONS='--no-deprecation' newman run yue-adblock.postman_collection.json --delay-request 50",
     "openapi:gen": "bun run scripts/generate-openapi.ts",
     "postman:gen": "bun run scripts/generate-postman.ts",
-    "gen:module": "bun run scripts/generate-module.ts"
+    "gen:module": "bun run scripts/generate-module.ts",
+    "sync:rules": "bun run scripts/sync-rules.ts"
   },
   "dependencies": {
     "elysia": "^1.4.29",

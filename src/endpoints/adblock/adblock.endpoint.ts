@@ -22,4 +22,11 @@ export const adblockRoutes: RouteConfig[] = [
     tags: ['AdBlock'],
     responses: [{ status: 200, description: 'Rule file retrieved' }],
   },
+  {
+    method: 'GET',
+    path: '/adblock/sync',
+    handler: 'syncRules',
+    tags: ['AdBlock'],
+    responses: [{ status: 200, description: 'Filter rules synced from upstream' }],
+  },
 ];

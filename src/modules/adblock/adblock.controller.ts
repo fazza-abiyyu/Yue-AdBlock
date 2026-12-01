@@ -1,7 +1,10 @@
 import type { HandlerContext } from '../../lib/endpoint/index.js';
 import { AdblockService } from './adblock.service.js';
+import { ruleStore } from './rule-store.js';
+import { config } from '../../infrastructure/config/index.js';
 import { ODataError } from '../../lib/exception/index.js';
 import { ODataResponse } from '../../lib/odata/index.js';
+import { timingSafeEqual } from 'node:crypto';
 
 export class AdblockController {
   constructor(private readonly adblockService: AdblockService) {}
@@ -29,6 +32,26 @@ export class AdblockController {
     ctx.set.headers = { 'Content-Type': 'text/plain; charset=utf-8' };
     ctx.set.status = 200;
     return content;
+  }
+
+  async syncRules(ctx: HandlerContext) {
+    const secret = config.syncSecret;
+    if (!secret) throw new ODataError('NOT_FOUND', 'Route not found', 404);
+
+    const provided =
+      ctx.query?.key ??
+      ctx.headers?.['x-sync-key'] ??
+      ctx.headers?.['authorization']?.replace(/^Bearer\s+/i, '');
+
+    const a = Buffer.from(String(provided ?? ''));
+    const b = Buffer.from(secret);
+    if (a.length !== b.length || !timingSafeEqual(a, b)) {
+      throw new ODataError('UNAUTHORIZED', 'Invalid sync key', 401);
+    }
+
+    const summary = await ruleStore.sync();
+    ctx.set.status = 200;
+    return ODataResponse.item(summary).context('$metadata#EntitySet').build();
   }
 
   private getPath(ctx: HandlerContext): string {

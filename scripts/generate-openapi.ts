@@ -34,7 +34,11 @@ function isOptionalSchema(schema: unknown): boolean {
 }
 
 function zodToJsonSchema(schema: unknown): Record<string, unknown> {
-  const s = schema as { _def?: any; constructor?: { name?: string }; shape?: Record<string, unknown> };
+  const s = schema as {
+    _def?: any;
+    constructor?: { name?: string };
+    shape?: Record<string, unknown>;
+  };
   if (!s || typeof s !== 'object' || !s._def) return {};
   const def = s._def;
   const name = s.constructor?.name;
@@ -51,17 +55,28 @@ function zodToJsonSchema(schema: unknown): Record<string, unknown> {
       if (required.length > 0) result.required = required;
       return result;
     }
-    case 'ZodString': return { type: 'string' };
-    case 'ZodNumber': return { type: 'number' };
-    case 'ZodBoolean': return { type: 'boolean' };
-    case 'ZodEnum': return { type: 'string', enum: def.values };
-    case 'ZodArray': return { type: 'array', items: zodToJsonSchema(def.type) };
-    case 'ZodOptional': return zodToJsonSchema(def.innerType);
-    case 'ZodNullable': return { ...zodToJsonSchema(def.innerType), nullable: true };
-    case 'ZodDefault': return zodToJsonSchema(def.innerType);
-    case 'ZodLiteral': return { const: def.value };
-    case 'ZodUnion': return { anyOf: def.options.map((o: unknown) => zodToJsonSchema(o)) };
-    default: return { type: 'object' };
+    case 'ZodString':
+      return { type: 'string' };
+    case 'ZodNumber':
+      return { type: 'number' };
+    case 'ZodBoolean':
+      return { type: 'boolean' };
+    case 'ZodEnum':
+      return { type: 'string', enum: def.values };
+    case 'ZodArray':
+      return { type: 'array', items: zodToJsonSchema(def.type) };
+    case 'ZodOptional':
+      return zodToJsonSchema(def.innerType);
+    case 'ZodNullable':
+      return { ...zodToJsonSchema(def.innerType), nullable: true };
+    case 'ZodDefault':
+      return zodToJsonSchema(def.innerType);
+    case 'ZodLiteral':
+      return { const: def.value };
+    case 'ZodUnion':
+      return { anyOf: def.options.map((o: unknown) => zodToJsonSchema(o)) };
+    default:
+      return { type: 'object' };
   }
 }
 
@@ -79,15 +94,27 @@ function extractPathParams(rawPath: string): string[] {
 
 function buildParameters(route: RouteConfig): OpenApiParameter[] {
   const params: OpenApiParameter[] = [
-    { name: 'X-Correlation-Id', in: 'header', required: false, schema: { type: 'string', format: 'uuid' } },
+    {
+      name: 'X-Correlation-Id',
+      in: 'header',
+      required: false,
+      schema: { type: 'string', format: 'uuid' },
+    },
   ];
   for (const name of extractPathParams(route.path)) {
     params.push({ name, in: 'path', required: true, schema: { type: 'string' } });
   }
   if (route.schema?.query) {
     const resolved = zodToJsonSchema(route.schema.query);
-    for (const [name, schema] of Object.entries((resolved.properties ?? {}) as Record<string, unknown>)) {
-      params.push({ name, in: 'query', required: false, schema: schema as Record<string, unknown> });
+    for (const [name, schema] of Object.entries(
+      (resolved.properties ?? {}) as Record<string, unknown>,
+    )) {
+      params.push({
+        name,
+        in: 'query',
+        required: false,
+        schema: schema as Record<string, unknown>,
+      });
     }
   }
   return params;
@@ -95,17 +122,30 @@ function buildParameters(route: RouteConfig): OpenApiParameter[] {
 
 function buildResponses(route: RouteConfig): Record<string, OpenApiResponse> {
   const responses: Record<string, OpenApiResponse> = {};
-  const successStatus = route.method === 'POST' ? 201 : 200;
   for (const res of route.responses ?? []) {
     responses[res.status.toString()] = {
       description: res.description ?? '',
-      content: res.status >= 200 && res.status < 300
-        ? { 'application/json': { schema: { type: 'object', properties: { value: { type: 'object' } }, required: ['value'] } } }
-        : { 'application/json': { schema: { $ref: '#/components/schemas/ODataErrorResponse' } } },
+      content:
+        res.status >= 200 && res.status < 300
+          ? {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: { value: { type: 'object' } },
+                  required: ['value'],
+                },
+              },
+            }
+          : { 'application/json': { schema: { $ref: '#/components/schemas/ODataErrorResponse' } } },
     };
   }
   if (!responses['500']) {
-    responses['500'] = { description: 'Internal server error', content: { 'application/json': { schema: { $ref: '#/components/schemas/ODataErrorResponse' } } } };
+    responses['500'] = {
+      description: 'Internal server error',
+      content: {
+        'application/json': { schema: { $ref: '#/components/schemas/ODataErrorResponse' } },
+      },
+    };
   }
   return responses;
 }
@@ -130,14 +170,24 @@ function generate(): void {
 
   const spec = {
     openapi: '3.1.0',
-    info: { title: appName, version: '1.0.0', description: 'Yue AdBlock — Remote adblock policy & filter rule server' },
+    info: {
+      title: appName,
+      version: '1.0.0',
+      description: 'Yue AdBlock — Remote adblock policy & filter rule server',
+    },
     servers: [{ url: API_BASE_URL }],
     paths,
     components: {
       schemas: {
         ODataErrorResponse: {
           type: 'object',
-          properties: { error: { type: 'object', properties: { code: { type: 'string' }, message: { type: 'string' } }, required: ['code', 'message'] } },
+          properties: {
+            error: {
+              type: 'object',
+              properties: { code: { type: 'string' }, message: { type: 'string' } },
+              required: ['code', 'message'],
+            },
+          },
           required: ['error'],
         },
       },

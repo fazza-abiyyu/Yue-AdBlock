@@ -1,6 +1,7 @@
 import { readFileSync, existsSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { config } from '../../infrastructure/config/index.js';
+import { ruleStore } from './rule-store.js';
 import type { PolicyResponse, ProfileInfo } from './adblock.interface.js';
 
 export class AdblockService {
@@ -47,6 +48,8 @@ export class AdblockService {
   }
 
   getRuleContent(ruleName: string): string | null {
+    const cached = ruleStore.getRuleContent(ruleName);
+    if (cached !== null) return cached;
     try {
       const rulePath = join(this.rulesDir, ruleName);
       if (!existsSync(rulePath)) return null;

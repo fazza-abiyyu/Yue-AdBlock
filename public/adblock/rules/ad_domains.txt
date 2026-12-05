@@ -1,3 +1,4 @@
+1-1ads.com
 101com.com
 12bet.com
 180hits.de
@@ -329,7 +330,6 @@ adremedy.com
 adreporting.com
 adrevolver.com
 adriver.ru
-adrolays.de
 adrotate.de
 adrotic.girlonthenet.com
 adrta.com
@@ -695,6 +695,8 @@ adserver.virginmedia.com
 adserver.waggonerguide.com
 adserver.yahoo.com
 adserver01.de
+adserver1-images.backbeatmedia.com
+adserver1.backbeatmedia.com
 adserverbanners.com
 adserverlive.com
 adserverplus.com
@@ -3477,7 +3479,6 @@ b-s.tercept.com
 b.videoamp.com
 b3.videoamp.com
 ba.afl.rakuten.co.jp
-backbeatmedia.com
 backtension.com
 bagave.com
 bagsurprise.com
@@ -3690,6 +3691,7 @@ bttrack.com
 bubblyaction.com
 buddycanvas.com
 bugpuk.ru
+bullseye.backbeatmedia.com
 buysellads.com
 buzzonclick.com
 bwp.download.com
@@ -3749,7 +3751,6 @@ cattlecommittee.com
 causecherry.com
 cautiouscredit.com
 cbanners.virtuagirlhd.com
-cbzxy.com
 cdn.adsrvr.org
 cdn.bannerflow.com
 cdn.branch.io
@@ -3846,6 +3847,7 @@ clickboothlnk.com
 clickbrokers.com
 clickcease.com
 clickdensity.com
+clickedyclick.com
 clickfuse.com
 clickhereforcellphones.com
 clickngo.top
@@ -3969,7 +3971,6 @@ cpu.samsungelectronics.com
 cpx.to
 cpxinteractive.com
 cqcounter.com
-crabbychin.com
 craktraffic.com
 crashchance.com
 crashlytics.com
@@ -6508,7 +6509,6 @@ tags.tiqcdn.com
 tagtoo.com
 tailsweep.com
 tailsweep.se
-takethatad.com
 tamgrt.com
 tangibleteam.com
 tangyamount.com
@@ -6636,7 +6636,6 @@ tinybluewhale.com
 tinytendency.com
 tiresomethunder.com
 tkbo.com
-tls.telemetry.swe.quicinc.com
 tlvmedia.com
 tm.br.de
 tnkexchange.com
@@ -6990,7 +6989,6 @@ www.kaplanindex.com
 www.photo-ads.co.uk
 www8.glam.com
 wwwpromoter.com
-x-traceur.com
 x1000.com
 x1000slot.com
 x500.com

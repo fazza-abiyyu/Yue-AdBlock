@@ -193,6 +193,7 @@
 ||jasaiklan.com^
 ||jayapoker.com^
 ||jdpoker.com^
+||jsc.mgid.com^
 ||jtogel.com^
 ||judibebas.com^
 ||judibola.com^
@@ -343,6 +344,7 @@
 ||see-work.info^
 ||semarangtogel.com^
 ||serbada.com^
+||servedby.mgid.com^
 ||serverx16.online^
 ||sgptogel.com^
 ||sharkpokertour.com^

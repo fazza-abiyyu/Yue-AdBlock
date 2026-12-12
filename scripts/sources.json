@@ -43,7 +43,7 @@
     },
     {
       "file": "cookie_banner_selectors.txt",
-      "metadataKey": null,
+      "metadataKey": "cookieBannerSelectors",
       "kind": "lines",
       "description": "Cookie/consent banner CSS selectors, one per line",
       "upstreams": [],
@@ -64,6 +64,14 @@
       "description": "Judol keywords — strict profile",
       "upstreams": [],
       "customList": "lists/gambling-strict.json"
+    },
+    {
+      "file": "judol_domains.txt",
+      "metadataKey": "judolDomains",
+      "kind": "plain-domains",
+      "description": "User-reported domains verified as judol (see judol reports pipeline)",
+      "upstreams": [],
+      "customList": "lists/judol-verified.json"
     },
     {
       "file": "dangerous_elements.txt",

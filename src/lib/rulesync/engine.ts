@@ -45,7 +45,7 @@ export function loadSourcesConfig(): SourcesConfig | null {
 // (AdBlockEngine.kt) so compiled output matches what the app would parse.
 // ---------------------------------------------------------------------------
 
-function isValidHostname(host: string): boolean {
+export function isValidHostname(host: string): boolean {
   if (host.length === 0 || host.length > 253) return false;
   if (!host.includes('.')) return false;
   if (host.startsWith('.') || host.endsWith('.')) return false;

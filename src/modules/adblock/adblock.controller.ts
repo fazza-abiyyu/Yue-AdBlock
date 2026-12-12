@@ -28,7 +28,7 @@ export class AdblockController {
     const params = (ctx as unknown as { params: Record<string, string> }).params;
     const ruleName = params?.ruleName ?? '';
     const content = this.adblockService.getRuleContent(ruleName);
-    if (!content) throw new ODataError('RULE_NOT_FOUND', `Rule file '${ruleName}' not found`, 404);
+    if (content === null) throw new ODataError('RULE_NOT_FOUND', `Rule file '${ruleName}' not found`, 404);
     ctx.set.headers = { 'Content-Type': 'text/plain; charset=utf-8' };
     ctx.set.status = 200;
     return content;

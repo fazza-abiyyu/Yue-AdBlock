@@ -18,6 +18,20 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   CORS_ORIGINS: z.string().default('*'),
   SYNC_SECRET: z.string().optional(),
+  // MongoDB for judol reports. MONGO_URL is the canonical name used by this
+  // deployment; MONGODB_URI is accepted as an alias for self-hosters.
+  MONGO_URL: z.string().optional(),
+  MONGODB_URI: z.string().optional(),
+  // Optional database name override. When unset, the database is taken from
+  // the MONGO_URL path, falling back to `yue-adblock`.
+  MONGO_DB_NAME: z.string().optional(),
+  // Pepper for HMAC-hashing client IPs in rate-limit keys. Falls back to
+  // SYNC_SECRET, then to MONGO_URL, so raw IPs are never stored in reports.
+  RATE_LIMIT_SECRET: z.string().optional(),
+  JUDOL_REPORT_MAX_BATCH: z.coerce.number().int().positive().default(20),
+  JUDOL_RATE_LIMIT_MAX_REQUESTS_PER_HOUR: z.coerce.number().int().positive().default(60),
+  JUDOL_RATE_LIMIT_MAX_REPORTS_PER_DAY: z.coerce.number().int().positive().default(500),
+  JUDOL_VERIFY_MAX_PER_HOUR: z.coerce.number().int().positive().default(12),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -32,5 +46,15 @@ export const config = {
     .map((o) => o.trim())
     .filter(Boolean),
   syncSecret: parsed.SYNC_SECRET,
+  mongoUrl: parsed.MONGO_URL ?? parsed.MONGODB_URI,
+  mongoDbName: parsed.MONGO_DB_NAME,
+  rateLimitSecret:
+    parsed.RATE_LIMIT_SECRET ?? parsed.SYNC_SECRET ?? parsed.MONGO_URL ?? parsed.MONGODB_URI,
+  judol: {
+    maxBatchReports: parsed.JUDOL_REPORT_MAX_BATCH,
+    maxRequestsPerHour: parsed.JUDOL_RATE_LIMIT_MAX_REQUESTS_PER_HOUR,
+    maxReportsPerDay: parsed.JUDOL_RATE_LIMIT_MAX_REPORTS_PER_DAY,
+    maxVerifyPerHour: parsed.JUDOL_VERIFY_MAX_PER_HOUR,
+  },
   publicDir,
 };

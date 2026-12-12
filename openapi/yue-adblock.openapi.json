@@ -11,6 +11,266 @@
     }
   ],
   "paths": {
+    "/adblock/judol-reports": {
+      "post": {
+        "tags": [
+          "AdBlock"
+        ],
+        "summary": "POST /adblock/judol-reports",
+        "operationId": "submitReports_adblock_judol_reports",
+        "parameters": [
+          {
+            "name": "X-Correlation-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Reports accepted (or duplicates acknowledged)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "value"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ODataErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ODataErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Report store unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ODataErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/adblock/judol-reports/export": {
+      "get": {
+        "tags": [
+          "AdBlock"
+        ],
+        "summary": "GET /adblock/judol-reports/export",
+        "operationId": "listExport_adblock_judol_reports_export",
+        "parameters": [
+          {
+            "name": "X-Correlation-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Verified hosts not yet exported",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "value"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid sync key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ODataErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ODataErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/adblock/judol-reports/export/ack": {
+      "post": {
+        "tags": [
+          "AdBlock"
+        ],
+        "summary": "POST /adblock/judol-reports/export/ack",
+        "operationId": "ackExport_adblock_judol_reports_export_ack",
+        "parameters": [
+          {
+            "name": "X-Correlation-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Hosts marked exported",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "value"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid sync key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ODataErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ODataErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/adblock/judol-reports/verify": {
+      "post": {
+        "tags": [
+          "AdBlock"
+        ],
+        "summary": "POST /adblock/judol-reports/verify",
+        "operationId": "verifyReports_adblock_judol_reports_verify",
+        "parameters": [
+          {
+            "name": "X-Correlation-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Verification summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "value"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid sync key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ODataErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ODataErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ODataErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/adblock/metadata": {
       "get": {
         "tags": [
@@ -190,6 +450,56 @@
         "responses": {
           "200": {
             "description": "Rule file retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "value"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ODataErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/adblock/sync": {
+      "get": {
+        "tags": [
+          "AdBlock"
+        ],
+        "summary": "GET /adblock/sync",
+        "operationId": "syncRules_adblock_sync",
+        "parameters": [
+          {
+            "name": "X-Correlation-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Filter rules synced from upstream",
             "content": {
               "application/json": {
                 "schema": {

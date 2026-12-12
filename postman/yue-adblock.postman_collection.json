@@ -186,6 +186,295 @@
           }
         },
         {
+          "name": "GET /adblock/sync",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.response.to.have.status(200)"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/adblock/sync",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "adblock",
+                "sync"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /adblock/judol-reports",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.response.to.have.status(202)"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/adblock/judol-reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "adblock",
+                "judol-reports"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /adblock/judol-reports",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.response.to.have.status(429)"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/adblock/judol-reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "adblock",
+                "judol-reports"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /adblock/judol-reports/verify",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.response.to.have.status(200)"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/adblock/judol-reports/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "adblock",
+                "judol-reports",
+                "verify"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /adblock/judol-reports/verify",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.response.to.have.status(401)"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/adblock/judol-reports/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "adblock",
+                "judol-reports",
+                "verify"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /adblock/judol-reports/verify",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.response.to.have.status(429)"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/adblock/judol-reports/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "adblock",
+                "judol-reports",
+                "verify"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /adblock/judol-reports/export",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.response.to.have.status(200)"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/adblock/judol-reports/export",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "adblock",
+                "judol-reports",
+                "export"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /adblock/judol-reports/export",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.response.to.have.status(401)"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/adblock/judol-reports/export",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "adblock",
+                "judol-reports",
+                "export"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /adblock/judol-reports/export/ack",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.response.to.have.status(200)"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/adblock/judol-reports/export/ack",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "adblock",
+                "judol-reports",
+                "export",
+                "ack"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /adblock/judol-reports/export/ack",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.response.to.have.status(401)"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/adblock/judol-reports/export/ack",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "adblock",
+                "judol-reports",
+                "export",
+                "ack"
+              ]
+            }
+          }
+        },
+        {
           "name": "GET /adblock/metadata",
           "event": [
             {

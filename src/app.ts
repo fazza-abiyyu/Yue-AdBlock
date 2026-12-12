@@ -2,9 +2,9 @@ import { Elysia } from 'elysia';
 import { errorHandler } from './lib/exception/handler.js';
 import { withCors } from './lib/http/cors.js';
 import { ODataResponse } from './lib/odata/index.js';
-import { moduleBuilders } from './modules/registry.js';
+import { moduleBuilders, type ModuleBuilderDeps } from './modules/registry.js';
 
-export function createApp() {
+export function createApp(deps?: ModuleBuilderDeps) {
   const app = new Elysia()
     .onRequest(({ store }) => {
       (store as Record<string, unknown>).__start = Date.now();
@@ -19,7 +19,7 @@ export function createApp() {
   withCors(app);
 
   for (const builder of moduleBuilders) {
-    builder(app);
+    builder(app, deps);
   }
 
   app.all('*', ({ set }) => {

@@ -13,7 +13,7 @@
     "test:e2e": "bun test ./test/*.e2e-spec.ts",
     "lint": "eslint \"{src,test,scripts}/**/*.ts\" --fix",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
-    "test:postman": "cd postman && NODE_OPTIONS='--no-deprecation' newman run yue-adblock.postman_collection.json --delay-request 50",
+    "test:postman": "cd postman && NODE_OPTIONS='--no-deprecation' newman run yue-adblock.postman_collection.json --delay-request 50 --timeout-request 120000",
     "openapi:gen": "bun run scripts/generate-openapi.ts",
     "postman:gen": "bun run scripts/generate-postman.ts",
     "gen:module": "bun run scripts/generate-module.ts",

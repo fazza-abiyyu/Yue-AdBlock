@@ -4,7 +4,12 @@ import { z } from 'zod';
 import { routeRegistry } from '../src/endpoints/registry.js';
 import type { RouteConfig } from '../src/lib/endpoint/index.js';
 import { config } from '../src/infrastructure/config/index.js';
-import { healthScenarios, adblockScenarios, metadataScenarios } from './postman/index.js';
+import {
+  healthScenarios,
+  adblockScenarios,
+  judolScenarios,
+  metadataScenarios,
+} from './postman/index.js';
 
 const pkg = JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf-8'));
 const appName = pkg.name ?? 'unnamed';
@@ -14,6 +19,7 @@ interface Scenario {
   name: string;
   query?: Record<string, string>;
   params?: Record<string, string>;
+  headers?: Record<string, string>;
   body?: Record<string, unknown>;
   expect: { status: number; body?: Record<string, unknown> };
   tests?: string[];
@@ -24,6 +30,7 @@ export type CustomScenario = Scenario;
 const customScenarios: Record<string, CustomScenario[]> = {
   ...healthScenarios,
   ...adblockScenarios,
+  ...judolScenarios,
   ...metadataScenarios,
 };
 
@@ -141,15 +148,28 @@ function buildItem(route: RouteConfig, scenario: Scenario): Record<string, unkno
   const path = resolvedPath + buildQueryString(scenario.query);
   const testScript = buildTestScript(scenario.expect.status, scenario.expect.body, scenario.tests);
 
+  const headers: Record<string, string> = { ...(scenario.headers ?? {}) };
+  if (scenario.body !== undefined && !('Content-Type' in headers)) {
+    headers['Content-Type'] = 'application/json';
+  }
+
   const request: Record<string, unknown> = {
     method: route.method,
-    header: [],
+    header: Object.entries(headers).map(([key, value]) => ({ key, value, type: 'text' })),
     url: {
       raw: `{{baseUrl}}${path}`,
       host: ['{{baseUrl}}'],
       path: path.split('/').filter(Boolean),
     },
   };
+
+  if (scenario.body !== undefined) {
+    request.body = {
+      mode: 'raw',
+      raw: JSON.stringify(scenario.body),
+      options: { raw: { language: 'json' } },
+    };
+  }
 
   return {
     name: `${route.method} ${path}`,
@@ -181,7 +201,11 @@ function generate(): void {
       schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
     },
     item: items,
-    variable: [{ key: 'baseUrl', value: baseUrl, type: 'string' }],
+    variable: [
+      { key: 'baseUrl', value: baseUrl, type: 'string' },
+      // Must match the server's SYNC_SECRET (CI sets it to this test value).
+      { key: 'syncKey', value: 'test-sync-secret', type: 'string' },
+    ],
   };
 
   const outDir = join(process.cwd(), 'postman');

@@ -200,7 +200,47 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-sync-key",
+                "value": "{{syncKey}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/adblock/sync",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "adblock",
+                "sync"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /adblock/sync",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.response.to.have.status(401)"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "x-sync-key",
+                "value": "wrong-sync-key",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/adblock/sync",
               "host": [
@@ -228,7 +268,13 @@
           ],
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/adblock/judol-reports",
               "host": [
@@ -238,6 +284,15 @@
                 "adblock",
                 "judol-reports"
               ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reports\":[{\"reportId\":\"11111111-1111-4111-8111-111111111111\",\"host\":\"mirror88.xyz\",\"path\":\"/home\",\"signals\":[\"CTA_DEPOSIT\",\"RTP_LIVE\"],\"source\":\"CONTENT_SCAN\",\"judolScore\":85,\"editorialScore\":5}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         },
@@ -248,7 +303,8 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.response.to.have.status(429)"
+                  "pm.response.to.have.status(429);",
+                  "pm.expect(pm.response.headers.get(\"Retry-After\")).to.not.be.null"
                 ],
                 "type": "text/javascript"
               }
@@ -256,7 +312,13 @@
           ],
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/adblock/judol-reports",
               "host": [
@@ -266,6 +328,15 @@
                 "adblock",
                 "judol-reports"
               ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reports\":[{\"reportId\":\"22222222-2222-4222-8222-222222222222\",\"host\":\"lain88.xyz\",\"path\":\"/home\",\"signals\":[\"CTA_DEPOSIT\"],\"source\":\"CONTENT_SCAN\"}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         },
@@ -284,7 +355,18 @@
           ],
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "x-sync-key",
+                "value": "{{syncKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/adblock/judol-reports/verify",
               "host": [
@@ -295,6 +377,15 @@
                 "judol-reports",
                 "verify"
               ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"limit\":5}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         },
@@ -313,7 +404,18 @@
           ],
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "x-sync-key",
+                "value": "wrong-sync-key",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/adblock/judol-reports/verify",
               "host": [
@@ -324,6 +426,15 @@
                 "judol-reports",
                 "verify"
               ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"limit\":5}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         },
@@ -334,7 +445,8 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.response.to.have.status(429)"
+                  "pm.response.to.have.status(429);",
+                  "pm.expect(pm.response.headers.get(\"Retry-After\")).to.not.be.null"
                 ],
                 "type": "text/javascript"
               }
@@ -342,7 +454,18 @@
           ],
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "x-sync-key",
+                "value": "{{syncKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/adblock/judol-reports/verify",
               "host": [
@@ -353,6 +476,15 @@
                 "judol-reports",
                 "verify"
               ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"limit\":5}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         },
@@ -371,7 +503,13 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-sync-key",
+                "value": "{{syncKey}}",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/adblock/judol-reports/export",
               "host": [
@@ -400,7 +538,13 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "x-sync-key",
+                "value": "wrong-sync-key",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/adblock/judol-reports/export",
               "host": [
@@ -429,7 +573,18 @@
           ],
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "x-sync-key",
+                "value": "{{syncKey}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/adblock/judol-reports/export/ack",
               "host": [
@@ -441,6 +596,15 @@
                 "export",
                 "ack"
               ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"hosts\":[\"mirror88.xyz\"]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         },
@@ -459,7 +623,18 @@
           ],
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "x-sync-key",
+                "value": "wrong-sync-key",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/adblock/judol-reports/export/ack",
               "host": [
@@ -471,6 +646,15 @@
                 "export",
                 "ack"
               ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"hosts\":[\"mirror88.xyz\"]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         },
@@ -509,6 +693,11 @@
     {
       "key": "baseUrl",
       "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "syncKey",
+      "value": "test-sync-secret",
       "type": "string"
     }
   ]

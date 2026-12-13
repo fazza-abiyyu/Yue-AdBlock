@@ -40,6 +40,25 @@ jobs:
     name: Newman Integration
     needs: [test, e2e]
     runs-on: ubuntu-latest
+    # The judol endpoints need MongoDB + a sync secret, and the Postman
+    # 429 scenarios assume the rate limits below are 1 — keep these in sync
+    # with scripts/postman/index.ts (syncKey variable = test-sync-secret).
+    env:
+      SYNC_SECRET: test-sync-secret
+      RATE_LIMIT_SECRET: test-rate-limit-secret
+      MONGO_URL: mongodb://127.0.0.1:27017/yue-adblock-ci
+      JUDOL_RATE_LIMIT_MAX_REQUESTS_PER_HOUR: "1"
+      JUDOL_VERIFY_MAX_PER_HOUR: "1"
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --eval \"db.adminCommand('ping')\""
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
@@ -48,8 +67,12 @@ jobs:
         run: bun run start &
       - name: Wait for server
         run: |
-          sleep 5
-          curl -sf http://localhost:3000/health/live > /dev/null || exit 1
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:3000/health/live > /dev/null && exit 0
+            sleep 1
+          done
+          echo "Server did not become ready" >&2
+          exit 1
       - name: Run Newman
         run: bun run test:postman
       - name: Cleanup

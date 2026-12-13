@@ -67,6 +67,19 @@ export function extractDomain(line: string): string | null {
   if (trimmed.startsWith('@@')) return null;
   if (trimmed.includes('##') || trimmed.includes('###')) return null;
 
+  // $popup rules are navigation-scoped (block popups *to* this host from
+  // specific source pages), not host-scoped blocks. Extracting them as plain
+  // host patterns turned e.g. ||shopee.co.id^$popup into a global block of
+  // shopee.co.id itself. Popup handling lives in the client, so skip here.
+  const dollarIdx = trimmed.indexOf('$');
+  if (dollarIdx >= 0) {
+    const options = trimmed
+      .slice(dollarIdx + 1)
+      .split(',')
+      .map((s) => s.trim().toLowerCase());
+    if (options.includes('popup')) return null;
+  }
+
   const raw = trimmed.split('$')[0];
   if (!raw) return null;
 

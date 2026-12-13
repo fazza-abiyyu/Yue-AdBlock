@@ -66,7 +66,6 @@
 ||casinoclubpoker.com^
 ||casinopokercoin.com^
 ||cdn.assetcsn.site^
-||cdn.teknolur.eu.org^
 ||cdn.warna-cloudinary.org^
 ||cdn.warnamedia.club^
 ||cdn4ads.com^
@@ -135,7 +134,6 @@
 ||goratu.site^
 ||goshort.info^
 ||greentrafsa.com^
-||groupiklan.com^
 ||gudangbanner.com^
 ||gummy-debt.com^
 ||halal.ad^
@@ -147,7 +145,6 @@
 ||hotpokerbonus.com^
 ||houseoftoto.com^
 ||hubapi.my.id^
-||hungry-exit.com^
 ||huntfishbrag.store^
 ||ibnads.xl.co.id^
 ||iklan-laris.com^
@@ -161,7 +158,6 @@
 ||iklanhemat.com^
 ||iklanhoki.com^
 ||iklanoke.com^
-||iklantelevisi.com^
 ||iklantext.com^
 ||iklanumum.com^
 ||infamous-maximum.com^
@@ -183,7 +179,6 @@
 ||judibola.com^
 ||judibolacasino.com^
 ||judionlinebet.com^
-||judionlinepoker.com^
 ||juicyads.com^
 ||k7poker.com^
 ||kedaijudi.com^
@@ -387,7 +382,6 @@
 ||tyliontentful.com^
 ||tzetzessmoking.com^
 ||u-ad.info^
-||uadexchange.com^
 ||ufo777link.com^
 ||undiantogel.com^
 ||useads.com^

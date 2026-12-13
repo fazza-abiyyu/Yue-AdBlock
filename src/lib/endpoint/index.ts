@@ -23,6 +23,8 @@ export interface RouteConfig {
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   path: string;
   handler: string;
+  /** Excluded from generated OpenAPI/Postman docs (runtime only, e.g. legacy aliases). */
+  hidden?: boolean;
   schema?: EndpointSchema;
   auth?: boolean;
   permissions?: PermissionHandler[];

@@ -152,7 +152,7 @@ function buildResponses(route: RouteConfig): Record<string, OpenApiResponse> {
 
 function generate(): void {
   const paths: Record<string, Record<string, OpenApiPathItem>> = {};
-  const sorted = [...routeRegistry].sort((a, b) => a.path.localeCompare(b.path));
+  const sorted = [...routeRegistry].filter((r) => !r.hidden).sort((a, b) => a.path.localeCompare(b.path));
 
   for (const route of sorted) {
     const openApiPath = pathToOpenApi(route.path);
@@ -198,7 +198,7 @@ function generate(): void {
   if (!existsSync(outDir)) mkdirSync(outDir, { recursive: true });
   const outputPath = join(outDir, `${appName}.openapi.json`);
   writeFileSync(outputPath, JSON.stringify(spec, null, 2), 'utf-8');
-  console.log(`→ Generated ${outputPath} (${routeRegistry.length} routes)`);
+  console.log(`→ Generated ${outputPath} (${sorted.length} routes)`);
 }
 
 generate();

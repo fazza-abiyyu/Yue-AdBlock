@@ -182,6 +182,7 @@ function generate(): void {
   const folders = new Map<string, Record<string, unknown>[]>();
 
   for (const route of routeRegistry) {
+    if (route.hidden) continue;
     const folder = folderName(route.path);
     if (!folders.has(folder)) folders.set(folder, []);
     for (const scenario of generateScenarios(route)) {

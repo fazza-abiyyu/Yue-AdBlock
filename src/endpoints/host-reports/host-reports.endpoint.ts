@@ -100,5 +100,6 @@ export const hostReportsRoutes: RouteConfig[] = [
   ...primaryRoutes.map((route) => ({
     ...route,
     path: route.path.replace('/adblock/host-reports', '/adblock/judol-reports'),
+    hidden: true,
   })),
 ];

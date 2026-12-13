@@ -1,7 +1,7 @@
 {
   "policyVersion": 1,
   "engineVersion": 1,
-  "profile": "anti-judol",
+  "profile": "strict",
   "network": {
     "mode": "AGGRESSIVE",
     "thirdParty": {
@@ -41,7 +41,7 @@
     "signalScores": {
       "BLOCKED_AD_DOMAIN": 100,
       "SUSPICIOUS_REDIRECT": 50,
-      "JUDOL_KEYWORD": 60,
+      "RISKY_KEYWORD": 60,
       "SUSPICIOUS_POPUP": 40,
       "TRACKER_FOUND": 30,
       "MALVERTISING_DOMAIN": 100

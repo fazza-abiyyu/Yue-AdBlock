@@ -8,7 +8,7 @@
     "minimal",
     "balanced",
     "aggressive",
-    "anti-judol",
+    "strict",
     "streaming"
   ],
   "rules": {

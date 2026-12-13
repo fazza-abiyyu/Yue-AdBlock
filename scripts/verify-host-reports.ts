@@ -1,15 +1,15 @@
 /**
- * Scheduled judol-report verifier/exporter driver.
+ * Scheduled host-report verifier/exporter driver.
  *
  * This script never connects to MongoDB and never receives DB credentials.
  * It only talks to the protected Yue-AdBlock endpoints over HTTPS:
  *
- *   export: POST /adblock/judol-reports/verify  (process pending candidates)
- *           GET  /adblock/judol-reports/export  (verified, unexported hosts)
- *           → merges hosts into lists/judol-verified.json
- *   ack:    POST /adblock/judol-reports/export/ack (after the commit landed)
+ *   export: POST /adblock/host-reports/verify  (process pending candidates)
+ *           GET  /adblock/host-reports/export  (verified, unexported hosts)
+ *           → merges hosts into lists/verified-hosts.json
+ *   ack:    POST /adblock/host-reports/export/ack (after the commit landed)
  *
- * Run by .github/workflows/verify-judol-reports.yml on a schedule.
+ * Run by .github/workflows/verify-host-reports.yml on a schedule.
  * Env: YUE_ADBLOCK_BASE_URL (default https://yue.v-va.cc),
  *      YUE_ADBLOCK_SYNC_SECRET (or SYNC_SECRET).
  */
@@ -18,7 +18,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const ROOT = resolve(import.meta.dir, '..');
-const LIST_PATH = join(ROOT, 'lists/judol-verified.json');
+const LIST_PATH = join(ROOT, 'lists/verified-hosts.json');
 const BASE_URL = (
   process.env.YUE_ADBLOCK_BASE_URL ??
   process.env.ADBLOCK_BASE_URL ??
@@ -65,17 +65,17 @@ function readList(): string[] {
 
 async function exportStep(): Promise<void> {
   const summary = await call<{ verifiedHosts: string[]; processed: number }>(
-    '/adblock/judol-reports/verify',
+    '/adblock/host-reports/verify',
     { method: 'POST', body: JSON.stringify({ limit: 10 }) },
   );
   console.log(
     `[verify] processed=${summary.processed} newlyVerified=${summary.verifiedHosts.length}`,
   );
 
-  const { hosts } = await call<{ hosts: string[] }>('/adblock/judol-reports/export');
+  const { hosts } = await call<{ hosts: string[] }>('/adblock/host-reports/export');
   const merged = [...new Set([...readList(), ...hosts])].sort();
   writeFileSync(LIST_PATH, `${JSON.stringify(merged, null, 2)}\n`, 'utf-8');
-  console.log(`[export] ${merged.length} verified host(s) in lists/judol-verified.json`);
+  console.log(`[export] ${merged.length} verified host(s) in lists/verified-hosts.json`);
 }
 
 async function ackStep(): Promise<void> {
@@ -84,7 +84,7 @@ async function ackStep(): Promise<void> {
     console.log('[ack] no hosts to acknowledge');
     return;
   }
-  const result = await call<{ exported: number }>('/adblock/judol-reports/export/ack', {
+  const result = await call<{ exported: number }>('/adblock/host-reports/export/ack', {
     method: 'POST',
     body: JSON.stringify({ hosts }),
   });

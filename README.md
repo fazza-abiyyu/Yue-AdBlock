@@ -19,12 +19,12 @@ src/
 │   ├── health/         # Health check (live, ready)
 │   ├── metadata/       # Engine metadata & rule hashes
 │   ├── adblock/        # Policy profiles, rule files
-│   └── judol/          # Domain report intake, MongoDB store, verifier
+│   └── host-reports/  # Domain report intake, MongoDB store, verifier
 ├── endpoints/          # Route definitions (method + path + handler)
 │   ├── health/
 │   ├── metadata/
 │   ├── adblock/
-│   └── judol/
+│   └── host-reports/
 └── modules/registry.ts # Module builder registry
 ```
 
@@ -38,18 +38,18 @@ src/
 | GET | `/adblock/policy?profile={name}` | Get policy by profile name |
 | GET | `/adblock/profiles` | List all available policy profiles |
 | GET | `/adblock/rules/{ruleName}` | Download rule file (e.g., easylist.txt, ad_domains.txt) |
-| POST | `/adblock/judol-reports` | Submit user-blocked domain reports (rate-limited, `202`/`429`) |
-| POST | `/adblock/judol-reports/verify` | Verify pending reports server-side (`x-sync-key` required) |
-| GET | `/adblock/judol-reports/export` | List verified, unexported hosts (`x-sync-key` required) |
-| POST | `/adblock/judol-reports/export/ack` | Mark hosts as exported after the list commit (`x-sync-key` required) |
+| POST | `/adblock/host-reports` | Submit user-blocked domain reports (rate-limited, `202`/`429`) |
+| POST | `/adblock/host-reports/verify` | Verify pending reports server-side (`x-sync-key` required) |
+| GET | `/adblock/host-reports/export` | List verified, unexported hosts (`x-sync-key` required) |
+| POST | `/adblock/host-reports/export/ack` | Mark hosts as exported after the list commit (`x-sync-key` required) |
 
 ## Domain Reports & MongoDB Security
 
-`POST /adblock/judol-reports` accepts reports of domains that users chose to
+`POST /adblock/host-reports` accepts reports of domains that users chose to
 block in the app. Reports are stored in MongoDB
 (`judol_reports` / `judol_candidates`) and verified on a schedule through the
 protected endpoints above; confirmed hosts are written to
-`lists/judol-verified.json` and published as `judol_domains.txt`.
+`lists/verified-hosts.json` and published as `host_domains.txt`.
 
 **MongoDB must never be publicly reachable:**
 
@@ -69,7 +69,7 @@ protected endpoints above; confirmed hosts are written to
   via `MONGO_URL` (alias `MONGODB_URI`); the database name comes from
   `MONGO_DB_NAME`, then the URI path, then the default `yue-adblock`.
 - GitHub Actions holds **no** MongoDB credentials. The
-  `verify-judol-reports.yml` workflow only triggers the verifier endpoint over
+  `verify-host-reports.yml` workflow only triggers the verifier endpoint over
   HTTPS with `YUE_ADBLOCK_SYNC_SECRET`, then writes the export result to git.
 
 Copy the curated local lists (`lists/*.json`) into the MongoDB
@@ -85,8 +85,8 @@ Report rate limiting runs server-side: per hashed client IP (raw IPs are
 never stored in report data) there are per-hour request and per-day report
 budgets, kept in the MongoDB `rate_limits` collection (TTL index); requests
 over budget receive `429` + `Retry-After`. Tune them with
-`JUDOL_REPORT_MAX_BATCH`, `JUDOL_RATE_LIMIT_MAX_REQUESTS_PER_HOUR`,
-`JUDOL_RATE_LIMIT_MAX_REPORTS_PER_DAY`, and `JUDOL_VERIFY_MAX_PER_HOUR`
+`HOST_REPORT_MAX_BATCH`, `HOST_REPORT_RATE_LIMIT_MAX_REQUESTS_PER_HOUR`,
+`HOST_REPORT_RATE_LIMIT_MAX_REPORTS_PER_DAY`, and `HOST_REPORT_VERIFY_MAX_PER_HOUR`
 (see `.env.example`).
 
 ## Filter Rule Pipeline

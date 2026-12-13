@@ -68,7 +68,7 @@
     "signalScores": {
       "BLOCKED_AD_DOMAIN": 100,
       "SUSPICIOUS_REDIRECT": 40,
-      "JUDOL_KEYWORD": 30,
+      "RISKY_KEYWORD": 30,
       "SUSPICIOUS_POPUP": 20,
       "TRACKER_FOUND": 30,
       "MALVERTISING_DOMAIN": 80

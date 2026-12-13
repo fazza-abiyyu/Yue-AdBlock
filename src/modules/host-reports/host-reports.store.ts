@@ -1,34 +1,34 @@
 import type { Collection } from 'mongodb';
 import { getMongoDb } from '../../infrastructure/mongo/index.js';
 import type {
-  JudolCandidateDocument,
-  JudolCandidateStatus,
-  JudolReportDocument,
+  HostReportCandidateDocument,
+  HostReportCandidateStatus,
+  HostReportDocument,
   RateLimitBucket,
-} from './judol.interface.js';
+} from './host-reports.interface.js';
 
-export const JUDOL_COLLECTIONS = {
+export const HOST_REPORT_COLLECTIONS = {
   reports: 'judol_reports',
   candidates: 'judol_candidates',
   rateLimits: 'rate_limits',
 } as const;
 
 /**
- * Persistence boundary for judol reports. The service depends on this
+ * Persistence boundary for host reports. The service depends on this
  * interface so unit tests can inject an in-memory fake instead of a real
- * MongoDB ([MongoJudolStore]).
+ * MongoDB ([MongoHostReportsStore]).
  */
-export interface JudolStore {
+export interface HostReportsStore {
   ensureIndexes(): Promise<void>;
   consumeRateLimit(bucket: string, reportCount: number, expiresAt: Date): Promise<RateLimitBucket>;
-  insertReport(report: JudolReportDocument): Promise<'accepted' | 'duplicate'>;
-  upsertCandidateFromReport(report: JudolReportDocument): Promise<void>;
+  insertReport(report: HostReportDocument): Promise<'accepted' | 'duplicate'>;
+  upsertCandidateFromReport(report: HostReportDocument): Promise<void>;
   hasCandidate(host: string): Promise<boolean>;
-  listPendingCandidates(limit: number): Promise<JudolCandidateDocument[]>;
-  listVerifiedUnexported(limit: number): Promise<JudolCandidateDocument[]>;
+  listPendingCandidates(limit: number): Promise<HostReportCandidateDocument[]>;
+  listVerifiedUnexported(limit: number): Promise<HostReportCandidateDocument[]>;
   updateCandidate(
     host: string,
-    status: JudolCandidateStatus,
+    status: HostReportCandidateStatus,
     evidence: Record<string, unknown>,
   ): Promise<void>;
   markExported(hosts: string[]): Promise<number>;
@@ -42,22 +42,22 @@ interface RateLimitDocument {
   createdAt: Date;
 }
 
-export class MongoJudolStore implements JudolStore {
+export class MongoHostReportsStore implements HostReportsStore {
   private indexesPromise: Promise<void> | null = null;
 
-  private async reports(): Promise<Collection<JudolReportDocument>> {
+  private async reports(): Promise<Collection<HostReportDocument>> {
     const db = await getMongoDb();
-    return db.collection<JudolReportDocument>(JUDOL_COLLECTIONS.reports);
+    return db.collection<HostReportDocument>(HOST_REPORT_COLLECTIONS.reports);
   }
 
-  private async candidates(): Promise<Collection<JudolCandidateDocument>> {
+  private async candidates(): Promise<Collection<HostReportCandidateDocument>> {
     const db = await getMongoDb();
-    return db.collection<JudolCandidateDocument>(JUDOL_COLLECTIONS.candidates);
+    return db.collection<HostReportCandidateDocument>(HOST_REPORT_COLLECTIONS.candidates);
   }
 
   private async rateLimits(): Promise<Collection<RateLimitDocument>> {
     const db = await getMongoDb();
-    return db.collection<RateLimitDocument>(JUDOL_COLLECTIONS.rateLimits);
+    return db.collection<RateLimitDocument>(HOST_REPORT_COLLECTIONS.rateLimits);
   }
 
   async ensureIndexes(): Promise<void> {
@@ -101,7 +101,7 @@ export class MongoJudolStore implements JudolStore {
     return { requests: doc.requests, reports: doc.reports, resetAt: doc.expiresAt };
   }
 
-  async insertReport(report: JudolReportDocument): Promise<'accepted' | 'duplicate'> {
+  async insertReport(report: HostReportDocument): Promise<'accepted' | 'duplicate'> {
     await this.ensureIndexes();
     try {
       await (await this.reports()).insertOne(report);
@@ -112,7 +112,7 @@ export class MongoJudolStore implements JudolStore {
     }
   }
 
-  async upsertCandidateFromReport(report: JudolReportDocument): Promise<void> {
+  async upsertCandidateFromReport(report: HostReportDocument): Promise<void> {
     await this.ensureIndexes();
     await (
       await this.candidates()
@@ -135,7 +135,7 @@ export class MongoJudolStore implements JudolStore {
     return doc !== null;
   }
 
-  async listPendingCandidates(limit: number): Promise<JudolCandidateDocument[]> {
+  async listPendingCandidates(limit: number): Promise<HostReportCandidateDocument[]> {
     await this.ensureIndexes();
     return (await this.candidates())
       .find({ status: 'PENDING' })
@@ -144,7 +144,7 @@ export class MongoJudolStore implements JudolStore {
       .toArray();
   }
 
-  async listVerifiedUnexported(limit: number): Promise<JudolCandidateDocument[]> {
+  async listVerifiedUnexported(limit: number): Promise<HostReportCandidateDocument[]> {
     await this.ensureIndexes();
     return (await this.candidates())
       .find({ status: 'VERIFIED_JUDOL' })
@@ -155,7 +155,7 @@ export class MongoJudolStore implements JudolStore {
 
   async updateCandidate(
     host: string,
-    status: JudolCandidateStatus,
+    status: HostReportCandidateStatus,
     evidence: Record<string, unknown>,
   ): Promise<void> {
     await this.ensureIndexes();

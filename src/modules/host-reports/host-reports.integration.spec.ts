@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { createApp } from '../../app.js';
-import { FakeJudolStore } from './judol.service.spec.js';
-import { JudolService } from './judol.service.js';
+import { FakeHostReportsStore } from './host-reports.service.spec.js';
+import { HostReportsService } from './host-reports.service.js';
 
 const validBody = {
   reports: [
@@ -17,21 +17,21 @@ const validBody = {
   ],
 };
 
-function makeApp(limits?: ConstructorParameters<typeof JudolService>[1]) {
-  const store = new FakeJudolStore();
-  const service = new JudolService(store, limits);
-  return { app: createApp({ judolService: service }), store };
+function makeApp(limits?: ConstructorParameters<typeof HostReportsService>[1]) {
+  const store = new FakeHostReportsStore();
+  const service = new HostReportsService(store, limits);
+  return { app: createApp({ hostReportsService: service }), store };
 }
 
 function postReports(body: unknown, ip = '203.0.113.10') {
-  return new Request('http://localhost/adblock/judol-reports', {
+  return new Request('http://localhost/adblock/host-reports', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-forwarded-for': ip },
     body: JSON.stringify(body),
   });
 }
 
-describe('Judol Reports Endpoints (Integration)', () => {
+describe('Host Reports Endpoints (Integration)', () => {
   test('POST accepts a valid report batch with 202', async () => {
     const { app } = makeApp();
     const res = await app.handle(postReports(validBody));

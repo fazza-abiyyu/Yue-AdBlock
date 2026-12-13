@@ -7,26 +7,26 @@ import { ODataError } from '../../lib/exception/index.js';
 import gamblingModerateKeywords from '../../../lists/gambling-moderate.json';
 import gamblingStrictKeywords from '../../../lists/gambling-strict.json';
 import type {
-  JudolCandidateDocument,
-  JudolCandidateStatus,
-  JudolIngestResult,
-  JudolReportDocument,
-  JudolReportInput,
-  JudolVerifySummary,
-} from './judol.interface.js';
-import { MongoJudolStore, type JudolStore } from './judol.store.js';
+  HostReportCandidateDocument,
+  HostReportCandidateStatus,
+  HostReportIngestResult,
+  HostReportDocument,
+  HostReportInput,
+  HostReportVerifySummary,
+} from './host-reports.interface.js';
+import { MongoHostReportsStore, type HostReportsStore } from './host-reports.store.js';
 
-export interface JudolRateLimits {
+export interface HostReportRateLimits {
   maxRequestsPerHour: number;
   maxReportsPerDay: number;
   maxVerifyPerHour: number;
 }
 
-export class JudolRateLimitError extends ODataError {
+export class HostReportsRateLimitError extends ODataError {
   readonly retryAfterSeconds: number;
 
   constructor(retryAfterSeconds: number) {
-    super('RATE_LIMITED', 'Too many judol report requests', 429);
+    super('RATE_LIMITED', 'Too many host report requests', 429);
     this.retryAfterSeconds = Math.max(1, Math.ceil(retryAfterSeconds));
   }
 }
@@ -71,13 +71,13 @@ function normalizeHost(host: string): string {
 }
 
 /**
- * Hosts already published in the curated judol list (lists/judol-verified.json,
- * which becomes judol_domains.txt). Verifier candidates matching this set are
+ * Hosts already published in the curated host list (lists/verified-hosts.json,
+ * which becomes host_domains.txt). Verifier candidates matching this set are
  * ALREADY_EXISTS and skip the fetch/classify step.
  */
-export function loadCuratedJudolHosts(): Set<string> {
+export function loadCuratedHostReports(): Set<string> {
   try {
-    const path = join(process.cwd(), 'lists', 'judol-verified.json');
+    const path = join(process.cwd(), 'lists', 'verified-hosts.json');
     if (!existsSync(path)) return new Set();
     const parsed = JSON.parse(readFileSync(path, 'utf-8')) as unknown;
     if (!Array.isArray(parsed)) return new Set();
@@ -93,23 +93,23 @@ function retryAfterSeconds(resetAt: Date, now: Date): number {
   return Math.max(1, Math.ceil((resetAt.getTime() - now.getTime()) / 1000));
 }
 
-export class JudolService {
-  private readonly limits: JudolRateLimits;
+export class HostReportsService {
+  private readonly limits: HostReportRateLimits;
 
   constructor(
-    private readonly store: JudolStore = new MongoJudolStore(),
-    limits: Partial<JudolRateLimits> = {},
+    private readonly store: HostReportsStore = new MongoHostReportsStore(),
+    limits: Partial<HostReportRateLimits> = {},
     private readonly now: () => Date = () => new Date(),
-    private readonly knownJudolHostsProvider: () => Set<string> = loadCuratedJudolHosts,
+    private readonly knownHostReportsProvider: () => Set<string> = loadCuratedHostReports,
   ) {
     this.limits = {
-      maxRequestsPerHour: limits.maxRequestsPerHour ?? config.judol.maxRequestsPerHour,
-      maxReportsPerDay: limits.maxReportsPerDay ?? config.judol.maxReportsPerDay,
-      maxVerifyPerHour: limits.maxVerifyPerHour ?? config.judol.maxVerifyPerHour,
+      maxRequestsPerHour: limits.maxRequestsPerHour ?? config.hostReports.maxRequestsPerHour,
+      maxReportsPerDay: limits.maxReportsPerDay ?? config.hostReports.maxReportsPerDay,
+      maxVerifyPerHour: limits.maxVerifyPerHour ?? config.hostReports.maxVerifyPerHour,
     };
   }
 
-  async ingest(reports: JudolReportInput[], clientIp: string): Promise<JudolIngestResult> {
+  async ingest(reports: HostReportInput[], clientIp: string): Promise<HostReportIngestResult> {
     try {
       await this.store.ensureIndexes();
       await this.consumeReportLimits(clientIp, reports.length);
@@ -120,7 +120,7 @@ export class JudolService {
 
       for (const input of reports) {
         const host = normalizeHost(input.host);
-        const doc: JudolReportDocument = {
+        const doc: HostReportDocument = {
           _id: input.reportId,
           host,
           path: input.path && input.path.startsWith('/') ? input.path : '/',
@@ -151,20 +151,20 @@ export class JudolService {
       }
       return { accepted, duplicates };
     } catch (err) {
-      if (err instanceof JudolRateLimitError) throw err;
-      console.error('[JudolReports] ingest failed:', sanitizeErrorMessage(err));
-      throw new ODataError('SERVICE_UNAVAILABLE', 'Judol reports store unavailable', 503);
+      if (err instanceof HostReportsRateLimitError) throw err;
+      console.error('[HostReports] ingest failed:', sanitizeErrorMessage(err));
+      throw new ODataError('SERVICE_UNAVAILABLE', 'Host reports store unavailable', 503);
     }
   }
 
-  async verifyPending(limit: number, clientIp: string): Promise<JudolVerifySummary> {
+  async verifyPending(limit: number, clientIp: string): Promise<HostReportVerifySummary> {
     try {
       await this.store.ensureIndexes();
       await this.consumeVerifyLimit(clientIp);
 
       const bounded = Math.max(1, Math.min(10, Math.trunc(limit) || 5));
       const candidates = await this.store.listPendingCandidates(bounded);
-      const summary: JudolVerifySummary = {
+      const summary: HostReportVerifySummary = {
         processed: 0,
         verified: 0,
         rejected: 0,
@@ -172,17 +172,17 @@ export class JudolService {
         inconclusive: 0,
         verifiedHosts: [],
       };
-      const knownHosts = new Set([...this.knownJudolHostsProvider()].map(normalizeHost));
+      const knownHosts = new Set([...this.knownHostReportsProvider()].map(normalizeHost));
 
       for (const candidate of candidates) {
-        let outcome: { status: JudolCandidateStatus; evidence: Record<string, unknown> };
+        let outcome: { status: HostReportCandidateStatus; evidence: Record<string, unknown> };
         if (knownHosts.has(candidate._id)) {
-          // Matching step: already published in judol_domains — no fetch needed.
+          // Matching step: already published in host_domains — no fetch needed.
           outcome = {
             status: 'ALREADY_EXISTS',
             evidence: {
               reason: 'already_in_list',
-              source: 'judol_domains',
+              source: 'host_domains',
               checkedAt: this.now().toISOString(),
             },
           };
@@ -193,7 +193,7 @@ export class JudolService {
             const reason =
               err instanceof InconclusiveFetchError ? err.reason : 'verification_error';
             console.warn(
-              `[JudolVerify] ${candidate._id} inconclusive (${reason}):`,
+              `[HostReportsVerify] ${candidate._id} inconclusive (${reason}):`,
               sanitizeErrorMessage(err),
             );
             outcome = { status: 'INCONCLUSIVE', evidence: { reason } };
@@ -214,9 +214,9 @@ export class JudolService {
       }
       return summary;
     } catch (err) {
-      if (err instanceof JudolRateLimitError) throw err;
-      console.error('[JudolReports] verify failed:', sanitizeErrorMessage(err));
-      throw new ODataError('SERVICE_UNAVAILABLE', 'Judol reports store unavailable', 503);
+      if (err instanceof HostReportsRateLimitError) throw err;
+      console.error('[HostReports] verify failed:', sanitizeErrorMessage(err));
+      throw new ODataError('SERVICE_UNAVAILABLE', 'Host reports store unavailable', 503);
     }
   }
 
@@ -226,8 +226,8 @@ export class JudolService {
       const docs = await this.store.listVerifiedUnexported(bounded);
       return docs.map((d) => d._id);
     } catch (err) {
-      console.error('[JudolReports] export list failed:', sanitizeErrorMessage(err));
-      throw new ODataError('SERVICE_UNAVAILABLE', 'Judol reports store unavailable', 503);
+      console.error('[HostReports] export list failed:', sanitizeErrorMessage(err));
+      throw new ODataError('SERVICE_UNAVAILABLE', 'Host reports store unavailable', 503);
     }
   }
 
@@ -237,8 +237,8 @@ export class JudolService {
       const exported = await this.store.markExported(normalized);
       return { exported };
     } catch (err) {
-      console.error('[JudolReports] export ack failed:', sanitizeErrorMessage(err));
-      throw new ODataError('SERVICE_UNAVAILABLE', 'Judol reports store unavailable', 503);
+      console.error('[HostReports] export ack failed:', sanitizeErrorMessage(err));
+      throw new ODataError('SERVICE_UNAVAILABLE', 'Host reports store unavailable', 503);
     }
   }
 
@@ -255,7 +255,7 @@ export class JudolService {
       hourExpires,
     );
     if (hour.requests > this.limits.maxRequestsPerHour) {
-      throw new JudolRateLimitError(retryAfterSeconds(hour.resetAt, now));
+      throw new HostReportsRateLimitError(retryAfterSeconds(hour.resetAt, now));
     }
 
     const dayStart = startOfUtcDay(now);
@@ -266,7 +266,7 @@ export class JudolService {
       dayExpires,
     );
     if (day.reports > this.limits.maxReportsPerDay) {
-      throw new JudolRateLimitError(retryAfterSeconds(day.resetAt, now));
+      throw new HostReportsRateLimitError(retryAfterSeconds(day.resetAt, now));
     }
   }
 
@@ -282,16 +282,16 @@ export class JudolService {
       expires,
     );
     if (bucket.requests > this.limits.maxVerifyPerHour) {
-      throw new JudolRateLimitError(retryAfterSeconds(bucket.resetAt, now));
+      throw new HostReportsRateLimitError(retryAfterSeconds(bucket.resetAt, now));
     }
   }
 
-  private async checkCandidate(candidate: JudolCandidateDocument): Promise<{
-    status: JudolCandidateStatus;
+  private async checkCandidate(candidate: HostReportCandidateDocument): Promise<{
+    status: HostReportCandidateStatus;
     evidence: Record<string, unknown>;
   }> {
     const { html } = await fetchCandidatePage(candidate);
-    const classified = classifyJudolPage(html);
+    const classified = classifyHostReportPage(html);
     return {
       status: classified.status,
       evidence: {
@@ -354,8 +354,8 @@ const TRANSACTIONAL_GROUPS: Record<string, RegExp[]> = {
   ],
 };
 
-export interface JudolClassification {
-  status: JudolCandidateStatus;
+export interface HostReportClassification {
+  status: HostReportCandidateStatus;
   signals: string[];
   transactionalGroups: number;
   strictKeywordHits: number;
@@ -387,7 +387,7 @@ export function htmlToText(html: string): string {
     .trim();
 }
 
-export function classifyJudolPage(html: string): JudolClassification {
+export function classifyHostReportPage(html: string): HostReportClassification {
   const text = htmlToText(html);
   const lowerText = text.toLowerCase();
   const haystack = `${html.toLowerCase()} ${lowerText}`;
@@ -465,7 +465,7 @@ export function classifyJudolPage(html: string): JudolClassification {
   }
   const directMemberGate = hasPasswordInput && hasMemberCta;
 
-  let status: JudolCandidateStatus = 'INCONCLUSIVE';
+  let status: HostReportCandidateStatus = 'INCONCLUSIVE';
   if (strong && transactionalGroups === 0) {
     status = 'REJECTED';
   } else if (
@@ -553,7 +553,7 @@ async function assertPublicHost(hostname: string): Promise<void> {
 }
 
 async function fetchCandidatePage(
-  candidate: JudolCandidateDocument,
+  candidate: HostReportCandidateDocument,
 ): Promise<{ html: string; finalUrl: string }> {
   let url = new URL(candidate.lastPath || '/', `https://${candidate._id}`);
 

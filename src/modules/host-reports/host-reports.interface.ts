@@ -1,7 +1,7 @@
-export const JUDOL_REPORT_SOURCES = ['CONTENT_SCAN', 'HOST_KEYWORD', 'SEARCH_QUERY'] as const;
-export type JudolReportSource = (typeof JUDOL_REPORT_SOURCES)[number];
+export const HOST_REPORT_SOURCES = ['CONTENT_SCAN', 'HOST_KEYWORD', 'SEARCH_QUERY'] as const;
+export type HostReportSource = (typeof HOST_REPORT_SOURCES)[number];
 
-export const JUDOL_SIGNALS = [
+export const HOST_REPORT_SIGNALS = [
   'CTA_DEPOSIT',
   'CTA_WITHDRAW',
   'CTA_DAFTAR',
@@ -18,17 +18,17 @@ export const JUDOL_SIGNALS = [
   'PROVIDER_PROMO',
   'MIN_DEPO',
 ] as const;
-export type JudolSignal = (typeof JUDOL_SIGNALS)[number];
+export type HostReportSignal = (typeof HOST_REPORT_SIGNALS)[number];
 
-export type JudolCandidateStatus =
+export type HostReportCandidateStatus =
   'PENDING' | 'VERIFIED_JUDOL' | 'REJECTED' | 'ALREADY_EXISTS' | 'INCONCLUSIVE' | 'EXPORTED';
 
-export interface JudolReportInput {
+export interface HostReportInput {
   reportId: string;
   host: string;
   path: string;
-  signals: JudolSignal[];
-  source: JudolReportSource;
+  signals: HostReportSignal[];
+  source: HostReportSource;
   judolScore?: number;
   editorialScore?: number;
   detectedAt?: string;
@@ -36,12 +36,12 @@ export interface JudolReportInput {
   ruleHash?: string;
 }
 
-export interface JudolReportDocument {
+export interface HostReportDocument {
   _id: string;
   host: string;
   path: string;
-  signals: JudolSignal[];
-  source: JudolReportSource;
+  signals: HostReportSignal[];
+  source: HostReportSource;
   judolScore?: number;
   editorialScore?: number;
   detectedAt?: Date;
@@ -50,14 +50,14 @@ export interface JudolReportDocument {
   receivedAt: Date;
 }
 
-export interface JudolCandidateDocument {
+export interface HostReportCandidateDocument {
   _id: string;
   reportCount: number;
   signals: string[];
   firstReportedAt: Date;
   lastReportedAt: Date;
   lastPath: string;
-  status: JudolCandidateStatus;
+  status: HostReportCandidateStatus;
   evidence?: Record<string, unknown>;
   verifiedAt?: Date;
   exportedAt?: Date;
@@ -70,12 +70,12 @@ export interface RateLimitBucket {
   resetAt: Date;
 }
 
-export interface JudolIngestResult {
+export interface HostReportIngestResult {
   accepted: string[];
   duplicates: string[];
 }
 
-export interface JudolVerifySummary {
+export interface HostReportVerifySummary {
   processed: number;
   verified: number;
   rejected: number;

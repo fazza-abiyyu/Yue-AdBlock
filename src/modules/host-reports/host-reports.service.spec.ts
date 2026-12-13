@@ -1,22 +1,22 @@
 import { describe, expect, test } from 'bun:test';
 import type {
-  JudolCandidateDocument,
-  JudolReportDocument,
-  JudolReportInput,
+  HostReportCandidateDocument,
+  HostReportDocument,
+  HostReportInput,
   RateLimitBucket,
-} from './judol.interface.js';
+} from './host-reports.interface.js';
 import {
-  JudolRateLimitError,
-  JudolService,
-  classifyJudolPage,
+  HostReportsRateLimitError,
+  HostReportsService,
+  classifyHostReportPage,
   isPublicIp,
   resolveClientIp,
-} from './judol.service.js';
-import type { JudolStore } from './judol.store.js';
+} from './host-reports.service.js';
+import type { HostReportsStore } from './host-reports.store.js';
 
-export class FakeJudolStore implements JudolStore {
-  reports = new Map<string, JudolReportDocument>();
-  candidates = new Map<string, JudolCandidateDocument>();
+export class FakeHostReportsStore implements HostReportsStore {
+  reports = new Map<string, HostReportDocument>();
+  candidates = new Map<string, HostReportCandidateDocument>();
   buckets = new Map<string, RateLimitBucket>();
 
   async ensureIndexes(): Promise<void> {}
@@ -34,13 +34,13 @@ export class FakeJudolStore implements JudolStore {
     return { ...cur };
   }
 
-  async insertReport(report: JudolReportDocument): Promise<'accepted' | 'duplicate'> {
+  async insertReport(report: HostReportDocument): Promise<'accepted' | 'duplicate'> {
     if (this.reports.has(report._id)) return 'duplicate';
     this.reports.set(report._id, report);
     return 'accepted';
   }
 
-  async upsertCandidateFromReport(report: JudolReportDocument): Promise<void> {
+  async upsertCandidateFromReport(report: HostReportDocument): Promise<void> {
     const existing = this.candidates.get(report.host);
     if (!existing) {
       this.candidates.set(report.host, {
@@ -66,11 +66,11 @@ export class FakeJudolStore implements JudolStore {
     return this.candidates.has(host);
   }
 
-  async listPendingCandidates(limit: number): Promise<JudolCandidateDocument[]> {
+  async listPendingCandidates(limit: number): Promise<HostReportCandidateDocument[]> {
     return [...this.candidates.values()].filter((c) => c.status === 'PENDING').slice(0, limit);
   }
 
-  async listVerifiedUnexported(limit: number): Promise<JudolCandidateDocument[]> {
+  async listVerifiedUnexported(limit: number): Promise<HostReportCandidateDocument[]> {
     return [...this.candidates.values()]
       .filter((c) => c.status === 'VERIFIED_JUDOL')
       .slice(0, limit);
@@ -78,7 +78,7 @@ export class FakeJudolStore implements JudolStore {
 
   async updateCandidate(
     host: string,
-    status: JudolCandidateDocument['status'],
+    status: HostReportCandidateDocument['status'],
     evidence: Record<string, unknown>,
   ): Promise<void> {
     const candidate = this.candidates.get(host);
@@ -102,7 +102,7 @@ export class FakeJudolStore implements JudolStore {
   }
 }
 
-const report = (overrides: Partial<JudolReportInput> = {}): JudolReportInput => ({
+const report = (overrides: Partial<HostReportInput> = {}): HostReportInput => ({
   reportId: '11111111-1111-4111-8111-111111111111',
   host: 'mirror88.xyz',
   path: '/home',
@@ -113,10 +113,10 @@ const report = (overrides: Partial<JudolReportInput> = {}): JudolReportInput => 
   ...overrides,
 });
 
-describe('JudolService.ingest', () => {
+describe('HostReportsService.ingest', () => {
   test('accepts a report, creates candidate, and treats resend as duplicate', async () => {
-    const store = new FakeJudolStore();
-    const service = new JudolService(store);
+    const store = new FakeHostReportsStore();
+    const service = new HostReportsService(store);
 
     const first = await service.ingest([report()], '203.0.113.10');
     expect(first.accepted).toEqual(['11111111-1111-4111-8111-111111111111']);
@@ -131,8 +131,8 @@ describe('JudolService.ingest', () => {
   });
 
   test('rate-limits by client IP', async () => {
-    const store = new FakeJudolStore();
-    const service = new JudolService(store, {
+    const store = new FakeHostReportsStore();
+    const service = new HostReportsService(store, {
       maxRequestsPerHour: 1,
       maxReportsPerDay: 500,
       maxVerifyPerHour: 12,
@@ -148,7 +148,7 @@ describe('JudolService.ingest', () => {
     } catch (err) {
       thrown = err;
     }
-    expect(thrown).toBeInstanceOf(JudolRateLimitError);
+    expect(thrown).toBeInstanceOf(HostReportsRateLimitError);
 
     // A different IP still has its own budget.
     const other = await service.ingest(
@@ -158,9 +158,9 @@ describe('JudolService.ingest', () => {
     expect(other.accepted).toHaveLength(1);
   });
 
-  test('verifyPending marks hosts already in the judol list as ALREADY_EXISTS without fetching', async () => {
-    const store = new FakeJudolStore();
-    const service = new JudolService(
+  test('verifyPending marks hosts already in the host list as ALREADY_EXISTS without fetching', async () => {
+    const store = new FakeHostReportsStore();
+    const service = new HostReportsService(
       store,
       {},
       () => new Date(),
@@ -178,7 +178,7 @@ describe('JudolService.ingest', () => {
   });
 
   test('verifyPending with no candidates is a no-op summary', async () => {
-    const service = new JudolService(new FakeJudolStore());
+    const service = new HostReportsService(new FakeHostReportsStore());
     const summary = await service.verifyPending(5, '203.0.113.10');
     expect(summary).toEqual({
       processed: 0,
@@ -191,7 +191,7 @@ describe('JudolService.ingest', () => {
   });
 });
 
-describe('classifyJudolPage', () => {
+describe('classifyHostReportPage', () => {
   test('verifies a gambling landing page', () => {
     const html = `<html><head><title>Slot88 Gacor</title></head><body>
       <h1>Situs Judi Slot88 Gacor Hari Ini</h1>
@@ -199,12 +199,12 @@ describe('classifyJudolPage', () => {
       <a href="/daftar">Daftar Sekarang</a> <a href="/x">Link Alternatif</a>
       <p>Bonus new member 100%, garansi kekalahan, withdraw cepat wd cair.</p>
     </body></html>`;
-    const result = classifyJudolPage(html);
+    const result = classifyHostReportPage(html);
     expect(result.status).toBe('VERIFIED_JUDOL');
     expect(result.transactionalGroups).toBeGreaterThanOrEqual(3);
   });
 
-  test('rejects (allows) a news article discussing judol', () => {
+  test('rejects (allows) a news article discussing risky hosts', () => {
     const paragraph =
       'Polisi membongkar jaringan judi online yang beroperasi dari sebuah gudang di kota ini. ' +
       'Para tersangka diduga meraup keuntungan besar dari praktik ilegal tersebut selama berbulan-bulan. ' +
@@ -214,7 +214,7 @@ describe('classifyJudolPage', () => {
       </head><body><article><h1>Razia Judi Online</h1>
       <p>Penulis: Redaksi — 12 Desember 2026</p><p>${paragraph.repeat(30)}</p>
       </article></body></html>`;
-    const result = classifyJudolPage(html);
+    const result = classifyHostReportPage(html);
     expect(result.editorial.strong).toBe(true);
     expect(result.status).toBe('REJECTED');
   });
@@ -230,14 +230,14 @@ describe('classifyJudolPage', () => {
       <button>注册</button>
       <a href="/service">联系客服</a><a href="/trial">免费试玩</a>
     </body></html>`;
-    const result = classifyJudolPage(html);
+    const result = classifyHostReportPage(html);
     expect(result.directMemberGate).toBe(true);
     expect(result.gamblingContextSignals).toBeGreaterThanOrEqual(2);
     expect(result.status).toBe('VERIFIED_JUDOL');
   });
 
   test('ambiguous minimal page stays inconclusive', () => {
-    const result = classifyJudolPage('<html><body><h1>Selamat datang</h1></body></html>');
+    const result = classifyHostReportPage('<html><body><h1>Selamat datang</h1></body></html>');
     expect(result.status).toBe('INCONCLUSIVE');
   });
 });

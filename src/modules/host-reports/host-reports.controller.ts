@@ -3,21 +3,21 @@ import { config } from '../../infrastructure/config/index.js';
 import type { HandlerContext } from '../../lib/endpoint/index.js';
 import { ODataError } from '../../lib/exception/index.js';
 import { ODataResponse } from '../../lib/odata/index.js';
-import type { JudolReportInput } from './judol.interface.js';
-import { JudolRateLimitError, JudolService, resolveClientIp } from './judol.service.js';
+import type { HostReportInput } from './host-reports.interface.js';
+import { HostReportsRateLimitError, HostReportsService, resolveClientIp } from './host-reports.service.js';
 
-export class JudolController {
-  constructor(private readonly judolService: JudolService) {}
+export class HostReportsController {
+  constructor(private readonly hostReportsService: HostReportsService) {}
 
   async submitReports(ctx: HandlerContext) {
-    const body = ctx.body as { reports: JudolReportInput[] };
+    const body = ctx.body as { reports: HostReportInput[] };
     const clientIp = resolveClientIp(ctx.headers);
     try {
-      const result = await this.judolService.ingest(body.reports, clientIp);
+      const result = await this.hostReportsService.ingest(body.reports, clientIp);
       ctx.set.status = 202;
       return ODataResponse.item(result).context('$metadata#EntitySet').build();
     } catch (err) {
-      if (err instanceof JudolRateLimitError) {
+      if (err instanceof HostReportsRateLimitError) {
         ctx.set.headers = {
           ...(ctx.set.headers ?? {}),
           'Retry-After': String(err.retryAfterSeconds),
@@ -30,7 +30,7 @@ export class JudolController {
   async verifyReports(ctx: HandlerContext) {
     this.assertSyncSecret(ctx);
     const body = (ctx.body ?? {}) as { limit?: number };
-    const summary = await this.judolService.verifyPending(
+    const summary = await this.hostReportsService.verifyPending(
       body.limit ?? 5,
       resolveClientIp(ctx.headers),
     );
@@ -40,7 +40,7 @@ export class JudolController {
 
   async listExport(ctx: HandlerContext) {
     this.assertSyncSecret(ctx);
-    const hosts = await this.judolService.listVerifiedUnexported(1000);
+    const hosts = await this.hostReportsService.listVerifiedUnexported(1000);
     ctx.set.status = 200;
     return ODataResponse.item({ hosts }).context('$metadata#EntitySet').build();
   }
@@ -48,7 +48,7 @@ export class JudolController {
   async ackExport(ctx: HandlerContext) {
     this.assertSyncSecret(ctx);
     const body = ctx.body as { hosts: string[] };
-    const result = await this.judolService.markExported(body.hosts);
+    const result = await this.hostReportsService.markExported(body.hosts);
     ctx.set.status = 200;
     return ODataResponse.item(result).context('$metadata#EntitySet').build();
   }

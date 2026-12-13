@@ -43,7 +43,7 @@ export class MetadataService {
         version: parsed.version ?? '1.0.0',
         engineVersion: parsed.engineVersion ?? '1.0.0',
         updatedAt: parsed.updatedAt ?? new Date().toISOString(),
-        profiles: parsed.profiles ?? ['balanced', 'aggressive', 'minimal', 'anti-judol'],
+        profiles: parsed.profiles ?? ['balanced', 'aggressive', 'minimal', 'strict'],
         rules: parsed.rules ?? rules,
         features: parsed.features ?? {
           cookieBanner: true,

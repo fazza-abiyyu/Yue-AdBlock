@@ -1,4 +1,4 @@
-name: Verify Judol Reports
+name: Verify Host Reports
 
 on:
   schedule:
@@ -26,20 +26,20 @@ jobs:
         env:
           YUE_ADBLOCK_BASE_URL: ${{ vars.YUE_ADBLOCK_BASE_URL || 'https://yue.v-va.cc' }}
           YUE_ADBLOCK_SYNC_SECRET: ${{ secrets.YUE_ADBLOCK_SYNC_SECRET }}
-        run: bun scripts/verify-judol-reports.ts export
+        run: bun scripts/verify-host-reports.ts export
 
       - name: Regenerate rules
         run: bun run sync:rules
 
-      - name: Commit verified judol domains
+      - name: Commit verified host domains
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add lists/judol-verified.json public/adblock/metadata.json public/adblock/rules/
+          git add lists/verified-hosts.json public/adblock/metadata.json public/adblock/rules/
           if git diff --cached --quiet; then
             echo "No verified-domain changes."
           else
-            git commit -m "chore(rules): export verified judol domains"
+            git commit -m "chore(rules): export verified host domains"
             git push
           fi
 
@@ -47,4 +47,4 @@ jobs:
         env:
           YUE_ADBLOCK_BASE_URL: ${{ vars.YUE_ADBLOCK_BASE_URL || 'https://yue.v-va.cc' }}
           YUE_ADBLOCK_SYNC_SECRET: ${{ secrets.YUE_ADBLOCK_SYNC_SECRET }}
-        run: bun scripts/verify-judol-reports.ts ack
+        run: bun scripts/verify-host-reports.ts ack

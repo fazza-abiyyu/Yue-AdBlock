@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { config } from '../../infrastructure/config/index.js';
 import { isValidHostname } from '../../lib/rulesync/engine.js';
 import type { RouteConfig } from '../../lib/endpoint/index.js';
-import { JUDOL_REPORT_SOURCES, JUDOL_SIGNALS } from '../../modules/judol/judol.interface.js';
+import { HOST_REPORT_SOURCES, HOST_REPORT_SIGNALS } from '../../modules/host-reports/host-reports.interface.js';
 
 const hostnameSchema = z
   .string()
@@ -24,8 +24,8 @@ const reportSchema = z
       .max(512)
       .regex(/^\/(?!\/)[^\s?#]*$/, 'path must be an absolute path without query/fragment')
       .default('/'),
-    signals: z.array(z.enum(JUDOL_SIGNALS)).max(20).default([]),
-    source: z.enum(JUDOL_REPORT_SOURCES).default('CONTENT_SCAN'),
+    signals: z.array(z.enum(HOST_REPORT_SIGNALS)).max(20).default([]),
+    source: z.enum(HOST_REPORT_SOURCES).default('CONTENT_SCAN'),
     judolScore: z.number().int().min(0).max(100).optional(),
     editorialScore: z.number().int().min(0).max(100).optional(),
     detectedAt: z.string().datetime().optional(),
@@ -34,15 +34,15 @@ const reportSchema = z
   })
   .strict();
 
-export const judolRoutes: RouteConfig[] = [
+const primaryRoutes: RouteConfig[] = [
   {
     method: 'POST',
-    path: '/adblock/judol-reports',
+    path: '/adblock/host-reports',
     handler: 'submitReports',
     tags: ['AdBlock'],
     schema: {
       body: z
-        .object({ reports: z.array(reportSchema).min(1).max(config.judol.maxBatchReports) })
+        .object({ reports: z.array(reportSchema).min(1).max(config.hostReports.maxBatchReports) })
         .strict(),
     },
     responses: [
@@ -53,7 +53,7 @@ export const judolRoutes: RouteConfig[] = [
   },
   {
     method: 'POST',
-    path: '/adblock/judol-reports/verify',
+    path: '/adblock/host-reports/verify',
     handler: 'verifyReports',
     tags: ['AdBlock'],
     schema: {
@@ -70,7 +70,7 @@ export const judolRoutes: RouteConfig[] = [
   },
   {
     method: 'GET',
-    path: '/adblock/judol-reports/export',
+    path: '/adblock/host-reports/export',
     handler: 'listExport',
     tags: ['AdBlock'],
     responses: [
@@ -80,7 +80,7 @@ export const judolRoutes: RouteConfig[] = [
   },
   {
     method: 'POST',
-    path: '/adblock/judol-reports/export/ack',
+    path: '/adblock/host-reports/export/ack',
     handler: 'ackExport',
     tags: ['AdBlock'],
     schema: {
@@ -91,4 +91,14 @@ export const judolRoutes: RouteConfig[] = [
       { status: 401, description: 'Invalid sync key' },
     ],
   },
+];
+
+// Legacy paths kept as aliases so app versions still calling the old
+// endpoints keep working during the transition.
+export const hostReportsRoutes: RouteConfig[] = [
+  ...primaryRoutes,
+  ...primaryRoutes.map((route) => ({
+    ...route,
+    path: route.path.replace('/adblock/host-reports', '/adblock/judol-reports'),
+  })),
 ];

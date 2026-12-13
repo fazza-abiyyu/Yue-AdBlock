@@ -7,7 +7,7 @@ import { config } from '../src/infrastructure/config/index.js';
 import {
   healthScenarios,
   adblockScenarios,
-  judolScenarios,
+  hostReportScenarios,
   metadataScenarios,
 } from './postman/index.js';
 
@@ -30,7 +30,7 @@ export type CustomScenario = Scenario;
 const customScenarios: Record<string, CustomScenario[]> = {
   ...healthScenarios,
   ...adblockScenarios,
-  ...judolScenarios,
+  ...hostReportScenarios,
   ...metadataScenarios,
 };
 

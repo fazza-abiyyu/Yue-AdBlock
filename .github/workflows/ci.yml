@@ -40,15 +40,15 @@ jobs:
     name: Newman Integration
     needs: [test, e2e]
     runs-on: ubuntu-latest
-    # The judol endpoints need MongoDB + a sync secret, and the Postman
+    # The host-report endpoints need MongoDB + a sync secret, and the Postman
     # 429 scenarios assume the rate limits below are 1 — keep these in sync
     # with scripts/postman/index.ts (syncKey variable = test-sync-secret).
     env:
       SYNC_SECRET: test-sync-secret
       RATE_LIMIT_SECRET: test-rate-limit-secret
       MONGO_URL: mongodb://127.0.0.1:27017/yue-adblock-ci
-      JUDOL_RATE_LIMIT_MAX_REQUESTS_PER_HOUR: "1"
-      JUDOL_VERIFY_MAX_PER_HOUR: "1"
+      HOST_REPORT_RATE_LIMIT_MAX_REQUESTS_PER_HOUR: "1"
+      HOST_REPORT_VERIFY_MAX_PER_HOUR: "1"
     services:
       mongo:
         image: mongo:7

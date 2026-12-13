@@ -53,7 +53,7 @@
       "file": "gambling_moderate.txt",
       "metadataKey": "gamblingModerate",
       "kind": "lines",
-      "description": "Judol keywords — moderate profile",
+      "description": "Risky-host keywords — moderate profile",
       "upstreams": [],
       "customList": "lists/gambling-moderate.json"
     },
@@ -61,17 +61,17 @@
       "file": "gambling_strict.txt",
       "metadataKey": "gamblingStrict",
       "kind": "lines",
-      "description": "Judol keywords — strict profile",
+      "description": "Risky-host keywords — strict profile",
       "upstreams": [],
       "customList": "lists/gambling-strict.json"
     },
     {
-      "file": "judol_domains.txt",
+      "file": "host_domains.txt",
       "metadataKey": "judolDomains",
       "kind": "plain-domains",
-      "description": "User-reported domains verified as judol (see judol reports pipeline)",
+      "description": "User-reported domains verified as risky hosts (see host reports pipeline)",
       "upstreams": [],
-      "customList": "lists/judol-verified.json"
+      "customList": "lists/verified-hosts.json"
     },
     {
       "file": "dangerous_elements.txt",

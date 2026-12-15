@@ -55,6 +55,7 @@
 ||bisnis4d.bio^
 ||blindbetpoker.com^
 ||bmadss.com^
+||bmbg.web.id^
 ||boingbroggle.qpon^
 ||bojo.rajatravel.online^
 ||brand.ad^
@@ -409,3 +410,4 @@
 ||yourpokercash.com^
 ||yu.befitkersey.com^
 ||zonaportal.org^
+||zxclan.com^

@@ -601,6 +601,7 @@ ads1.msn.com
 ads1.virtual-nights.com
 ads10.speedbit.com
 ads180.com
+ads2-adnow.com
 ads2.contentabc.com
 ads2.femmefab.nl
 ads2.gamecity.net
@@ -709,6 +710,7 @@ adservice.google.com.mt
 adserving.com
 adserving.unibet.com
 adservingcentral.com
+adservingfactory.com
 adservingfront.com
 adservingnetwork.com
 adservingonline.com
@@ -4384,6 +4386,7 @@ evadavdsp.pro
 evencoating.com
 eventexistence.com
 events-eu.freshsuccess.com
+events-temp.artlist.io
 events-us.freshsuccess.com
 events.hotjar.io
 everestads.net
@@ -6799,6 +6802,7 @@ turnover88.com
 turnover888.com
 turnover99.com
 turnover999.com
+tvscipixel.com
 twelvedawn.com
 twisty.net
 twittad.com

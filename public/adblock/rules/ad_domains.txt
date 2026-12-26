@@ -337,8 +337,6 @@ ads-bilek.com
 ads-dev.pinterest.com
 ads-game-187f4.firebaseapp.com
 ads-img.mozilla.org
-ads-impressions.com
-ads-monitor.xyz
 ads-twitter.com
 ads.365.mk
 ads.5ci.lt
@@ -595,7 +593,6 @@ ads.yimg.com
 ads.yldmgrimg.net
 ads.youtube.com
 ads.yumenetworks.com
-ads.zorvec.name
 ads1-adnow.com
 ads1.msn.com
 ads1.virtual-nights.com
@@ -942,7 +939,6 @@ aerserv.com
 af-ad.co.uk
 affbuzzads.com
 affec.tv
-affectionknit.com
 affili.net
 affiliate.1800flowers.com
 affiliate.com
@@ -1303,7 +1299,6 @@ asbestosadserver.com
 asbestosadserver.net
 asbestosadserver.org
 aserv.motorsgate.com
-asewlfjqwlflkew.com
 asiabet.com
 ask.com
 askad.com
@@ -3618,6 +3613,7 @@ blueconic.com
 blueconic.net
 bluekai.com
 bluelithium.com
+bluenest.net
 bluewhaleweb.com
 blushingbeast.com
 blushingbread.com
@@ -3778,7 +3774,6 @@ chart.dk
 chartbeat.com
 chartbeat.net
 chartboost.com
-checkmyimp.com
 checkstat.nl
 cherriescare.com
 childlikecrowd.com
@@ -4014,7 +4009,6 @@ curbminers.com
 curiousmetal.com
 curtaincows.com
 curveshore.com
-cushiondrum.com
 customad.cnn.com
 customads.co
 customerevents.netflix.com
@@ -4248,7 +4242,6 @@ direct-promo.pro
 directaclick.com
 directorym.com
 discountclick.com
-discover-tech.io
 discreetfield.com
 displayvertising.com
 disqusads.com
@@ -5310,7 +5303,6 @@ mrskincash.com
 mstrlytcs.com
 mtrcs.samba.tv
 mtree.com
-mtrtb.com
 munchkin.marketo.net
 mundanenail.com
 muralssouth.shop
@@ -5336,7 +5328,6 @@ mysketchpad.com
 mystat-in.net
 mystat.pl
 mytop-in.net
-myweb3id.io
 n69.com
 naga777.com
 naga88.com
@@ -5622,7 +5613,6 @@ pixel.yabidos.com
 placed.com
 placeframe.com
 placidactivity.com
-platc-tester.com
 platinum777.com
 platinum88.com
 platinum888.com
@@ -6217,6 +6207,7 @@ shiverscissors.com
 shockinggrass.com
 shoppingads.com
 showads.pubmatic.com
+shredform.com
 shrillspoon.com
 shxtrk.com
 sicksmash.com
@@ -6878,7 +6869,6 @@ vip999.com
 vippoker.com
 vippoker88.com
 vippoker99.com
-virtualvincent.com
 visiblemeasures.com
 visistat.com
 visitbox.de
@@ -6948,6 +6938,7 @@ widget.educationdynamics.com
 widget.privy.com
 widgets.teads-xo.com
 wikia-ads.wikia.com
+wikiquotations.com
 wildwest777.com
 wildwest88.com
 wildwest888.com

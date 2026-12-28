@@ -21,6 +21,7 @@
 ||adslop.com^
 ||adstarsmedia.co.id^
 ||afapoker.com^
+||agentogelresmi.com^
 ||aksesin.top^
 ||akseskaiko.cam^
 ||allvegaspoker.com^
@@ -47,6 +48,7 @@
 ||berangkasilmu.com^
 ||bergurukecina.fun^
 ||beritaagenjudi.com^
+||bermainjudibola.com^
 ||bio.wgauhh.xyz^
 ||biotogel.com^
 ||bisnis4d.bio^
@@ -56,9 +58,11 @@
 ||bojo.rajatravel.online^
 ||brand.ad^
 ||breedsmuteexams.com^
+||bukutogel.com^
 ||bursajudibola.com^
 ||c-stat.eu^
 ||campaign.akseskdslot.net^
+||caramenangjudibola.com^
 ||caramenangtogel.com^
 ||casinoclubpoker.com^
 ||casinopokercoin.com^
@@ -191,6 +195,7 @@
 ||lotospoker.com^
 ||luckyads.com^
 ||macory.com^
+||mainjudiinternet.com^
 ||mansionpoker.com^
 ||markastogel.com^
 ||masterjudi.blog.com^
@@ -234,6 +239,7 @@
 ||pakdeslotmaxwin.com^
 ||pasangiklan.com^
 ||paypopup.com^
+||perjudianonline.com^
 ||pkr-88.com^
 ||planettoto.com^
 ||playpokeronline.com^
@@ -312,10 +318,12 @@
 ||sitti.co.id^
 ||situsdepe4d.site^
 ||situsdepe4d.space^
+||situsjudicasino.com^
 ||situstogelonline.com^
 ||socialprooff.com^
 ||speedcount.co^
 ||statics1.tceru134gsur.ru^
+||sukajudibola.com^
 ||sunpoker.com^
 ||surgajudi.com^
 ||surpassjaypiet.com^
@@ -365,6 +373,8 @@
 ||toto13.com^
 ||totobet24.com^
 ||totobet4d.com^
+||totojitu2.com^
+||totojt.com^
 ||totomaster.com^
 ||tracker.lazada.co.id^
 ||trackingclick.net^
@@ -383,6 +393,7 @@
 ||vm.ydstinkle.com^
 ||warungjudi.com^
 ||warungpoker.com^
+||webagenjudi.com^
 ||webiklan.com^
 ||webjudionline.com^
 ||webjuditerpercaya.com^

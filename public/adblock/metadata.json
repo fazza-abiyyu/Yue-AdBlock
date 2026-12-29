@@ -1,7 +1,7 @@
 {
   "latestPolicyVersion": 1,
   "minEngineVersion": 1,
-  "lastUpdated": "2026-12-29T10:57:13.461Z",
+  "lastUpdated": "2026-12-29T12:48:55.076Z",
   "version": "1.0.0",
   "engineVersion": "1.0.0",
   "profiles": [
@@ -13,16 +13,16 @@
   ],
   "rules": {
     "adDomains": {
-      "version": 11,
-      "hash": "ed1fddc77253bec7"
+      "version": 12,
+      "hash": "24409fb237d14c20"
     },
     "abpindo": {
       "version": 13,
       "hash": "145523e95f9b5105"
     },
     "easylist": {
-      "version": 41,
-      "hash": "19cf4784f68ab359"
+      "version": 42,
+      "hash": "8af0c855ad072bd4"
     },
     "cosmeticSelectors": {
       "version": 3,
@@ -67,5 +67,5 @@
     "scriptlet": true,
     "redirect": true
   },
-  "updatedAt": "2026-12-29T10:57:13.461Z"
+  "updatedAt": "2026-12-29T12:48:55.076Z"
 }

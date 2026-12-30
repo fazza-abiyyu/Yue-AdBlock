@@ -1,7 +1,7 @@
 {
   "latestPolicyVersion": 1,
   "minEngineVersion": 1,
-  "lastUpdated": "2026-12-30T10:44:39.611Z",
+  "lastUpdated": "2026-12-30T12:00:03.232Z",
   "version": "1.0.0",
   "engineVersion": "1.0.0",
   "profiles": [
@@ -21,8 +21,8 @@
       "hash": "145523e95f9b5105"
     },
     "easylist": {
-      "version": 43,
-      "hash": "eb9f4e532ce2612f"
+      "version": 44,
+      "hash": "1eed36ca5b0754f8"
     },
     "cosmeticSelectors": {
       "version": 3,
@@ -67,5 +67,5 @@
     "scriptlet": true,
     "redirect": true
   },
-  "updatedAt": "2026-12-30T10:44:39.611Z"
+  "updatedAt": "2026-12-30T12:00:03.232Z"
 }
